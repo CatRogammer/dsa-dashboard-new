@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linked Lists | Middle Operations</title>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --card: #141414;
+            --sll-accent: #00ffcc;
+            --dll-accent: #bf94ff;
+            --text: #e0e0e0;
+            --secondary: #777;
+            --search-bg: rgba(255, 204, 0, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container { max-width: 900px; width: 100%; }
+
+        h1 { font-weight: 300; letter-spacing: -1px; color: #fff; margin-bottom: 5px; }
+        .subtitle { color: var(--secondary); margin-bottom: 40px; font-size: 0.9rem; }
+
+        .card {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid #222;
+            margin-bottom: 30px;
+        }
+
+        h2 { font-size: 1.2rem; font-weight: 400; margin-top: 0; display: flex; align-items: center; gap: 10px; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+        /* Visualizer Area */
+        .list-visual {
+            display: flex;
+            align-items: center;
+            background: #000;
+            padding: 40px 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+            min-height: 120px;
+            margin: 20px 0;
+            border: 1px solid #1a1a1a;
+        }
+
+        .node {
+            display: flex;
+            align-items: center;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .node-box {
+            width: 70px;
+            height: 55px;
+            background: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+
+        /* Pointer Tags */
+        .tag {
+            position: absolute;
+            font-size: 0.6rem;
+            padding: 2px 5px;
+            background: #333;
+            border-radius: 4px;
+            color: #fff;
+            top: -25px;
+        }
+
+        .arrow { padding: 0 10px; color: #444; font-size: 1.2rem; user-select: none; }
+
+        /* Highlight classes */
+        .active-sll .node-box { border-color: var(--sll-accent); }
+        .active-dll .node-box { border-color: var(--dll-accent); }
+        .searching { border-color: #ffcc00 !important; background: var(--search-bg); transform: scale(1.1); }
+
+        /* Controls */
+        .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+        .input-group { display: flex; gap: 5px; grid-column: span 2; }
+        
+        input {
+            background: #000; border: 1px solid #333; color: #fff;
+            padding: 10px; border-radius: 6px; outline: none; flex: 1;
+        }
+
+        button {
+            padding: 10px; border-radius: 6px; cursor: pointer;
+            background: transparent; border: 1px solid #444; color: #ccc;
+            font-size: 0.8rem; transition: 0.2s;
+        }
+        button:hover { background: #fff; color: #000; border-color: #fff; }
+
+        .explain-box {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: var(--secondary);
+            border-left: 2px solid #333;
+            padding-left: 15px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Linked List Visualizer</h1>
+        <p class="subtitle">Dynamic memory allocation and pointer-based navigation.</p>
+    </header>
+
+    <!-- 1. Singly Linked List -->
+    <section class="card active-sll">
+        <h2><span class="dot" style="background:var(--sll-accent)"></span> Singly Linked List</h2>
+        <div class="list-visual" id="sll-list"></div>
+        
+        <div class="controls">
+            <div class="input-group">
+                <input type="text" id="sll-val" placeholder="Value (e.g. A)">
+                <input type="number" id="sll-idx" placeholder="Index" min="0">
+            </div>
+            <button onclick="insertSLL()">Insert at Index</button>
+            <button onclick="deleteSLL()">Delete at Index</button>
+            <button onclick="searchSLL()" style="color: #ffcc00; border-color: #ffcc00;">Search</button>
+            <button onclick="resetSLL()">Reset</button>
+        </div>
+        <div class="explain-box">
+            <strong>Middle Insertion Logic:</strong> To insert at Index <i>i</i>, we must traverse from Head to <i>i-1</i>. We then point NewNode.next to Current.next.
+        </div>
+    </section>
+
+    <!-- 2. Doubly Linked List -->
+    <section class="card active-dll">
+        <h2><span class="dot" style="background:var(--dll-accent)"></span> Doubly Linked List</h2>
+        <div class="list-visual" id="dll-list"></div>
+        
+        <div class="controls">
+            <div class="input-group">
+                <input type="text" id="dll-val" placeholder="Value">
+                <input type="number" id="dll-idx" placeholder="Index" min="0">
+            </div>
+            <button onclick="insertDLL()">Insert at Index</button>
+            <button onclick="deleteDLL()">Delete at Index</button>
+            <button onclick="searchDLL()" style="color: #ffcc00; border-color: #ffcc00;">Search</button>
+            <button onclick="resetDLL()">Reset</button>
+        </div>
+        <div class="explain-box">
+            <strong>Advantage:</strong> Can be traversed in both directions. Deletion at a known node is O(1) because we have the <i>prev</i> pointer.
+        </div>
+    </section>
+</div>
+
+<script>
+    // --- Common Helper ---
+    const delay = (ms) => new Promise(res => setTimeout(res, ms));
+
+    // --- Singly Linked List ---
+    let sllData = ["A", "B", "C"];
+
+    function renderSLL() {
+        const container = document.getElementById('sll-list');
+        container.innerHTML = '';
+        sllData.forEach((val, i) => {
+            const div = document.createElement('div');
+            div.className = 'node';
+            div.innerHTML = `
+                <div class="node-box" id="sll-node-${i}">
+                    ${i === 0 ? '<span class="tag">HEAD</span>' : ''}
+                    ${i === sllData.length - 1 ? '<span class="tag" style="top:45px">TAIL</span>' : ''}
+                    <span style="font-size:0.6rem; color:#555">idx: ${i}</span>
+                    ${val}
+                </div>
+                <div class="arrow">${i === sllData.length - 1 ? 'Ø' : '→'}</div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    async function searchSLL() {
+        const target = document.getElementById('sll-val').value;
+        if(!target) return;
+        for(let i=0; i<sllData.length; i++) {
+            const el = document.getElementById(`sll-node-${i}`);
+            el.classList.add('searching');
+            await delay(500);
+            if(sllData[i] === target) {
+                alert(`Value "${target}" found at Index ${i}`);
+                el.classList.remove('searching');
+                return;
+            }
+            el.classList.remove('searching');
+        }
+        alert("Not found");
+    }
+
+    function insertSLL() {
+        const val = document.getElementById('sll-val').value || "New";
+        let idx = parseInt(document.getElementById('sll-idx').value);
+        if(isNaN(idx)) idx = sllData.length;
+        sllData.splice(idx, 0, val);
+        renderSLL();
+    }
+
+    function deleteSLL() {
+        let idx = parseInt(document.getElementById('sll-idx').value);
+        if(isNaN(idx)) return;
+        sllData.splice(idx, 1);
+        renderSLL();
+    }
+
+    // --- Doubly Linked List ---
+    let dllData = ["10", "20", "30"];
+
+    function renderDLL() {
+        const container = document.getElementById('dll-list');
+        container.innerHTML = '';
+        dllData.forEach((val, i) => {
+            const div = document.createElement('div');
+            div.className = 'node';
+            div.innerHTML = `
+                ${i === 0 ? '<div class="arrow">Ø</div>' : ''}
+                <div class="node-box" id="dll-node-${i}">
+                    ${i === 0 ? '<span class="tag">HEAD</span>' : ''}
+                    ${i === dllData.length - 1 ? '<span class="tag" style="top:45px">TAIL</span>' : ''}
+                    <span style="font-size:0.5rem; color:#555">prev|data|next</span>
+                    ${val}
+                </div>
+                <div class="arrow">${i === dllData.length - 1 ? '⇄ Ø' : '⇄'}</div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function insertDLL() {
+        const val = document.getElementById('dll-val').value || "99";
+        let idx = parseInt(document.getElementById('dll-idx').value);
+        if(isNaN(idx)) idx = dllData.length;
+        dllData.splice(idx, 0, val);
+        renderDLL();
+    }
+
+    function deleteDLL() {
+        let idx = parseInt(document.getElementById('dll-idx').value);
+        if(isNaN(idx)) return;
+        dllData.splice(idx, 1);
+        renderDLL();
+    }
+
+    async function searchDLL() {
+        const target = document.getElementById('dll-val').value;
+        if(!target) return;
+        for(let i=0; i<dllData.length; i++) {
+            const el = document.getElementById(`dll-node-${i}`);
+            el.classList.add('searching');
+            await delay(400);
+            if(dllData[i] === target) {
+                alert(`Found "${target}" at Index ${i}`);
+                el.classList.remove('searching');
+                return;
+            }
+            el.classList.remove('searching');
+        }
+    }
+
+    function resetSLL() { sllData = ["A", "B", "C"]; renderSLL(); }
+    function resetDLL() { dllData = ["10", "20", "30"]; renderDLL(); }
+
+    // Initial Render
+    renderSLL();
+    renderDLL();
+</script>
+
+</body>
+</html>

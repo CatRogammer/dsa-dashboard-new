@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stack Data Structure | Interactive Guide</title>
+    <style>
+        :root {
+            --bg: #0f0f0f;
+            --card: #1a1a1a;
+            --accent: #00ff88;
+            --text: #e0e0e0;
+            --secondary: #888;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 { font-weight: 300; letter-spacing: -1px; color: var(--accent); margin-bottom: 0; }
+        h2 { font-weight: 400; margin-top: 40px; border-bottom: 1px solid #333; padding-bottom: 10px; color: #fff; }
+        p { color: var(--secondary); font-size: 0.95rem; }
+
+        .card {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border: 1px solid #222;
+        }
+
+        /* Stack Visualizer */
+        .visualizer-container {
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .stack-area {
+            width: 150px;
+            height: 250px;
+            border: 2px solid #333;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            padding: 10px;
+            gap: 5px;
+            background: rgba(255,255,255,0.01);
+        }
+
+        .stack-element {
+            width: 100%;
+            height: 35px;
+            background: var(--accent);
+            color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            border-radius: 4px;
+            animation: pushAnim 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes pushAnim {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        input {
+            background: transparent;
+            border: 1px solid #333;
+            color: var(--accent);
+            padding: 12px;
+            border-radius: 6px;
+            outline: none;
+            font-family: monospace;
+        }
+
+        input:focus { border-color: var(--accent); }
+
+        button {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        button:hover { background: var(--accent); color: black; }
+
+        .result-label { font-size: 0.7rem; color: var(--secondary); text-transform: uppercase; margin-top: 15px; display: block;}
+        .result-area { font-family: 'Courier New', monospace; font-size: 1.2rem; color: var(--accent); min-height: 1.5rem; letter-spacing: 2px;}
+        
+        code { color: var(--accent); background: #000; padding: 2px 5px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Stack Data Structure</h1>
+            <p>Interactive playground for LIFO (Last-In-First-Out) concepts.</p>
+        </header>
+
+        <!-- 1. PUSH/POP -->
+        <section class="card">
+            <h2>1. Insertion & Deletion</h2>
+            <p>Elements are added (Push) and removed (Pop) from the same end called the <strong>Top</strong>.</p>
+            <div class="visualizer-container">
+                <div class="stack-area" id="stack-visual"></div>
+                <div class="controls">
+                    <input type="text" id="stack-input" placeholder="Value (e.g. A)" maxlength="5">
+                    <button onclick="pushElement()">Push</button>
+                    <button onclick="popElement()" style="border-color: #ff4444; color: #ff4444;">Pop</button>
+                    <span id="stack-status" style="font-size: 0.8rem; color: var(--secondary);"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. INFIX TO POSTFIX (RPN) -->
+        <section class="card">
+            <h2>2. Infix to Postfix (RPN)</h2>
+            <p>Converts standard math to <strong>Reverse Polish Notation</strong>. Postfix is easier for machines to evaluate because it removes parentheses.</p>
+            <input type="text" id="infix-input" placeholder="Example: (A + B) * C" style="width: 100%; box-sizing: border-box;" oninput="convertInfixToPostfix()">
+            
+            <span class="result-label">Postfix Output:</span>
+            <div class="result-area" id="postfix-output"></div>
+        </section>
+
+        <!-- 3. POSTFIX SOLVER -->
+        <section class="card">
+            <h2>3. Postfix Evaluator</h2>
+            <p>Enter numerical Postfix to see the final calculation result.</p>
+            <input type="text" id="rpn-input" placeholder="Example: 5 10 + 2 *" style="width: 100%; box-sizing: border-box;" oninput="solveRPN()">
+            
+            <span class="result-label">Final Result:</span>
+            <div class="result-area" id="rpn-res"></div>
+        </section>
+    </div>
+
+    <script>
+        // --- 1. STACK VISUALIZER ---
+        const stack = [];
+        const stackVisual = document.getElementById('stack-visual');
+        const stackInput = document.getElementById('stack-input');
+
+        function updateStackUI() {
+            stackVisual.innerHTML = '';
+            stack.forEach(val => {
+                const div = document.createElement('div');
+                div.className = 'stack-element';
+                div.innerText = val;
+                stackVisual.appendChild(div);
+            });
+        }
+
+        function pushElement() {
+            if (stack.length >= 6) return;
+            const val = stackInput.value.trim();
+            if (val) {
+                stack.push(val);
+                stackInput.value = '';
+                updateStackUI();
+            }
+        }
+
+        function popElement() {
+            stack.pop();
+            updateStackUI();
+        }
+
+        // --- 2. INFIX TO POSTFIX LOGIC ---
+        function getPrecedence(char) {
+            if (char === '+' || char === '-') return 1;
+            if (char === '*' || char === '/') return 2;
+            if (char === '^') return 3;
+            return 0;
+        }
+
+        function convertInfixToPostfix() {
+            let infix = document.getElementById('infix-input').value.trim();
+            const outputDiv = document.getElementById('postfix-output');
+            if (!infix) { outputDiv.innerText = ''; return; }
+
+            let stack = [];
+            let postfix = [];
+            // Tokenize to handle multiple characters/numbers
+            let tokens = infix.match(/[a-zA-Z0-9]+|[\+\-\*\/\^\(\)]/g) || [];
+
+            tokens.forEach(token => {
+                if (/[a-zA-Z0-9]/.test(token)) {
+                    // Operand: Add to output
+                    postfix.push(token);
+                } else if (token === '(') {
+                    // Left Parenthesis: Push to stack
+                    stack.push(token);
+                } else if (token === ')') {
+                    // Right Parenthesis: Pop until left parenthesis
+                    while (stack.length && stack[stack.length - 1] !== '(') {
+                        postfix.push(stack.pop());
+                    }
+                    stack.pop(); // Remove '('
+                } else {
+                    // Operator
+                    while (stack.length && getPrecedence(stack[stack.length - 1]) >= getPrecedence(token)) {
+                        postfix.push(stack.pop());
+                    }
+                    stack.push(token);
+                }
+            });
+
+            // Pop remaining operators
+            while (stack.length) {
+                postfix.push(stack.pop());
+            }
+
+            outputDiv.innerText = postfix.join(' ');
+        }
+
+        // --- 3. POSTFIX SOLVER ---
+        function solveRPN() {
+            const input = document.getElementById('rpn-input').value.trim();
+            const resDiv = document.getElementById('rpn-res');
+            if (!input) { resDiv.innerText = ''; return; }
+
+            const tokens = input.split(/\s+/);
+            const calcStack = [];
+
+            try {
+                tokens.forEach(token => {
+                    if (!isNaN(token)) {
+                        calcStack.push(parseFloat(token));
+                    } else {
+                        const b = calcStack.pop();
+                        const a = calcStack.pop();
+                        switch(token) {
+                            case '+': calcStack.push(a + b); break;
+                            case '-': calcStack.push(a - b); break;
+                            case '*': calcStack.push(a * b); break;
+                            case '/': calcStack.push(a / b); break;
+                            case '^': calcStack.push(Math.pow(a, b)); break;
+                        }
+                    }
+                });
+                resDiv.innerText = calcStack.length === 1 ? calcStack[0] : "...";
+            } catch(e) { resDiv.innerText = "Error"; }
+        }
+    </script>
+</body>
+</html>

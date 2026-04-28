@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insertion Sort | Visualizer</title>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --card: #141414;
+            --accent: #00ff88; /* Green for sorted */
+            --highlight: #ff4d4d; /* Red for key/comparison */
+            --active: #ffcc00; /* Yellow for picking */
+            --text: #e0e0e0;
+            --secondary: #777;
+            --border: #222;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container { max-width: 900px; width: 100%; }
+
+        h1 { font-weight: 300; letter-spacing: -1px; margin-bottom: 5px; color: var(--accent); }
+        .subtitle { color: var(--secondary); margin-bottom: 40px; font-size: 0.9rem; }
+
+        .card {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 30px;
+        }
+
+        /* Bars Visualizer */
+        .viz-container {
+            height: 250px;
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            background: #000;
+            padding: 30px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #1a1a1a;
+        }
+
+        .bar {
+            flex: 1;
+            background: #333;
+            transition: height 0.2s, background 0.2s, transform 0.2s;
+            border-radius: 4px 4px 0 0;
+            position: relative;
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -25px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        /* Controls */
+        .controls { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        button {
+            padding: 10px 20px; border-radius: 6px; cursor: pointer;
+            background: transparent; border: 1px solid var(--accent); color: var(--accent);
+            transition: 0.2s; font-weight: bold; font-size: 0.8rem;
+        }
+        button:hover { background: var(--accent); color: #000; }
+        
+        .slider-group { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--secondary); }
+        input[type="range"] { accent-color: var(--accent); }
+
+        .status-msg { 
+            margin-top: 20px; 
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            font-size: 0.9rem; 
+            font-family: 'Courier New', monospace; 
+            color: var(--active); 
+        }
+
+        .complexity {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            font-size: 0.85rem;
+            color: var(--secondary);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Insertion Sort</h1>
+        <p class="subtitle">Building a sorted array one element at a time by "shifting" items.</p>
+    </header>
+
+    <section class="card">
+        <div class="viz-container" id="insertion-viz"></div>
+        
+        <div class="controls">
+            <button onclick="InsertionSort.generate()">New Array</button>
+            <button onclick="InsertionSort.sort()">Start Insertion</button>
+            <div class="slider-group">
+                <span>Speed</span>
+                <input type="range" id="insertion-speed" min="50" max="1000" value="400" style="direction: rtl;">
+            </div>
+        </div>
+
+        <div id="insertion-status" class="status-msg">Press Start to begin sorting.</div>
+    </section>
+
+    <div class="complexity">
+        <div class="card" style="margin:0">
+            <strong style="color:var(--accent)">How it works</strong>
+            <p>It takes the current element (key) and compares it with the elements to its left. If the left element is larger, it shifts that element to the right.</p>
+        </div>
+        <div class="card" style="margin:0">
+            <strong style="color:var(--accent)">Efficiency</strong>
+            <p>Best: O(n) (Already sorted)<br>Worst: O(n²) (Reverse sorted)<br>Space: O(1) (In-place)</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Boilerplate Logic ---
+    const sleep = (ms) => new Promise(res => setTimeout(res, ms));
+
+    const randomArray = (size, min, max) => {
+        return Array.from({ length: size }, () => Math.floor(Math.random() * (max - min + 1)) + min);
+    };
+
+    const renderBars = (containerId, arr, highlights = {}) => {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+        const maxVal = Math.max(...arr, 1);
+        
+        arr.forEach((val, i) => {
+            const bar = document.createElement('div');
+            bar.className = 'bar';
+            bar.style.height = `${(val / maxVal) * 100}%`;
+            
+            // Color Logic
+            if (highlights.active && highlights.active.includes(i)) {
+                bar.style.background = 'var(--active)';
+                bar.style.transform = 'translateY(-10px)';
+            } else if (highlights.comparing && highlights.comparing.includes(i)) {
+                bar.style.background = 'var(--highlight)';
+            } else if (highlights.sorted && highlights.sorted.includes(i)) {
+                bar.style.background = 'var(--accent)';
+            }
+
+            bar.innerHTML = `<div class="bar-label">${val}</div>`;
+            container.appendChild(bar);
+        });
+    };
+
+    const createSorter = (name, speedId, vizId, statusId) => ({
+        arr: [],
+        running: false,
+        getSpeed() { return parseInt(document.getElementById(speedId).value); },
+        generate() {
+            if (this.running) return;
+            this.arr = randomArray(15, 5, 50);
+            renderBars(vizId, this.arr);
+            document.getElementById(statusId).innerHTML = "New array generated.";
+        }
+    });
+
+    // --- Insertion Sort Implementation ---
+    const InsertionSort = {
+        ...createSorter('Insertion', 'insertion-speed', 'insertion-viz', 'insertion-status'),
+        
+        async sort() {
+            if (this.running) return;
+            if (this.arr.length === 0) { alert('Generate an array first'); return; }
+            this.running = true;
+            
+            const status = document.getElementById('insertion-status');
+            const n = this.arr.length;
+
+            for (let i = 1; i < n; i++) {
+                const key = this.arr[i];
+                let j = i - 1;
+
+                // Highlight the element we are currently "picking up"
+                renderBars('insertion-viz', this.arr, { 
+                    active: [i], 
+                    sorted: Array.from({ length: i }, (_, k) => k) 
+                });
+                status.innerHTML = `Picked up key <b>${key}</b>. Comparing with sorted part...`;
+                await sleep(this.getSpeed());
+
+                while (j >= 0 && this.arr[j] > key) {
+                    // Visual comparison/shift
+                    status.innerHTML = `Is ${this.arr[j]} > ${key}? Yes. Shifting ${this.arr[j]} right.`;
+                    
+                    this.arr[j + 1] = this.arr[j];
+                    
+                    renderBars('insertion-viz', this.arr, { 
+                        comparing: [j, j + 1], 
+                        sorted: Array.from({ length: i + 1 }, (_, k) => k != j && k != j+1 ? k : null).filter(x => x !== null)
+                    });
+                    
+                    await sleep(this.getSpeed());
+                    j--;
+                }
+
+                // Placing the key in its correct spot
+                this.arr[j + 1] = key;
+                status.innerHTML = `Placed <b>${key}</b> at index ${j + 1}.`;
+                
+                renderBars('insertion-viz', this.arr, { 
+                    sorted: Array.from({ length: i + 1 }, (_, k) => k) 
+                });
+                await sleep(this.getSpeed());
+            }
+
+            renderBars('insertion-viz', this.arr, { sorted: Array.from({ length: n }, (_, i) => i) });
+            status.innerHTML = '✅ <b>Sorting complete!</b> Array is now stable.';
+            this.running = false;
+        }
+    };
+
+    // Initialize
+    InsertionSort.generate();
+</script>
+
+</body>
+</html>

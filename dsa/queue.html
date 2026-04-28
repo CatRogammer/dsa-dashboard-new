@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Queue Guide</title>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --card: #141414;
+            --accent: #00d4ff;
+            --front-color: #ff6b00;
+            --rear-color: #00ff88;
+            --text: #e8e8e8;
+            --secondary: #888;
+            --border: #222;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container { max-width: 900px; width: 100%; }
+
+        h1 { color: var(--accent); font-weight: 300; margin-bottom: 0; }
+        p { color: var(--secondary); margin-bottom: 30px; }
+
+        .card {
+            background: var(--card);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        h2 { font-weight: 400; border-bottom: 1px solid #333; padding-bottom: 10px; }
+
+        /* Linear Queue Visuals */
+        .linear-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 40px 0;
+        }
+
+        .slot-container {
+            display: flex;
+            gap: 10px;
+            background: #000;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #333;
+        }
+
+        .slot {
+            width: 60px;
+            height: 60px;
+            border: 2px solid #222;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            position: relative;
+            transition: 0.3s;
+        }
+
+        .slot.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+        /* Pointers */
+        .ptr {
+            position: absolute;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .ptr-front { color: var(--front-color); top: -25px; }
+        .ptr-rear { color: var(--rear-color); bottom: -25px; }
+
+        /* Circular Visuals */
+        .circular-area {
+            height: 300px;
+            position: relative;
+            margin: 40px 0;
+        }
+
+        .c-slot {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border: 2px solid #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+
+        .c-slot.active { background: var(--accent); color: #000; border-color: var(--accent); }
+        .c-slot.f-highlight { box-shadow: 0 0 15px var(--front-color); border-color: var(--front-color); }
+        .c-slot.r-highlight { box-shadow: 0 0 15px var(--rear-color); border-color: var(--rear-color); }
+
+        /* Labels for circle */
+        .c-label {
+            position: absolute;
+            font-size: 0.6rem;
+            font-weight: bold;
+            pointer-events: none;
+        }
+
+        /* Controls */
+        .controls { display: flex; gap: 10px; margin-top: 20px; }
+        input { background: #000; border: 1px solid #333; color: #fff; padding: 10px; border-radius: 5px; flex: 1; }
+        button { padding: 10px 20px; border-radius: 5px; cursor: pointer; border: 1px solid var(--accent); background: transparent; color: var(--accent); font-weight: bold; }
+        button:hover { background: var(--accent); color: #000; }
+        button.del { border-color: #ff4444; color: #ff4444; }
+        button.del:hover { background: #ff4444; color: #fff; }
+
+        .usage-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .usage-item { background: rgba(255,255,255,0.03); padding: 15px; border-radius: 8px; font-size: 0.9rem; }
+        .usage-item strong { color: var(--accent); display: block; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Queue Visualization</h1>
+        <p>A First-In-First-Out (FIFO) structure with <span style="color:var(--front-color)">Front</span> and <span style="color:var(--rear-color)">Rear</span> pointers.</p>
+    </header>
+
+    <!-- Linear Queue -->
+    <section class="card">
+        <h2>1. Linear Queue</h2>
+        <p>Elements are added at the <strong>Rear</strong> and removed from the <strong>Front</strong>.</p>
+        
+        <div class="linear-wrapper">
+            <div class="slot-container" id="l-container">
+                <!-- 6 slots -->
+                <div class="slot" id="l0"></div>
+                <div class="slot" id="l1"></div>
+                <div class="slot" id="l2"></div>
+                <div class="slot" id="l3"></div>
+                <div class="slot" id="l4"></div>
+                <div class="slot" id="l5"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <input type="text" id="l-input" placeholder="Value" maxlength="3">
+            <button onclick="enqLinear()">Enqueue</button>
+            <button class="del" onclick="deqLinear()">Dequeue</button>
+        </div>
+        
+        <div class="usage-grid">
+            <div class="usage-item"><strong>Printer Spooling</strong> Jobs are printed in the exact order they were sent.</div>
+            <div class="usage-item"><strong>Customer Service</strong> Ticket systems where the first caller is the first served.</div>
+        </div>
+    </section>
+
+    <!-- Circular Queue -->
+    <section class="card">
+        <h2>2. Circular Queue</h2>
+        <p>Fixes the "empty space" problem of linear queues by wrapping the Rear back to the start.</p>
+        
+        <div class="circular-area" id="c-container"></div>
+
+        <div class="controls">
+            <input type="text" id="c-input" placeholder="Value" maxlength="3">
+            <button onclick="enqCircular()">Enqueue</button>
+            <button class="del" onclick="deqCircular()">Dequeue</button>
+        </div>
+
+        <div class="usage-grid">
+            <div class="usage-item"><strong>CPU Scheduling</strong> Time-sharing systems where processes take turns in a loop.</div>
+            <div class="usage-item"><strong>Traffic Lights</strong> Systems that cycle through states (Green → Yellow → Red) repeatedly.</div>
+            <div class="usage-item"><strong>Memory Buffers</strong> Streaming audio/video uses circular buffers to reuse memory constantly.</div>
+            <div class="usage-item"><strong>Router Queues</strong> Network packets held in circular buffers to prevent memory leaks.</div>
+        </div>
+    </section>
+</div>
+
+<script>
+    // --- Linear Queue Logic ---
+    let lQueue = new Array(6).fill(null);
+    let lFront = -1;
+    let lRear = -1;
+
+    function updateLinearUI() {
+        for(let i=0; i<6; i++) {
+            const el = document.getElementById('l'+i);
+            el.innerText = lQueue[i] || '';
+            el.className = 'slot' + (lQueue[i] ? ' active' : '');
+            el.innerHTML = (lQueue[i] || '');
+            
+            if(i === lFront) el.innerHTML += '<span class="ptr ptr-front">Front</span>';
+            if(i === lRear) el.innerHTML += '<span class="ptr ptr-rear">Rear</span>';
+        }
+    }
+
+    function enqLinear() {
+        const val = document.getElementById('l-input').value;
+        if(!val || lRear >= 5) return;
+        if(lFront === -1) lFront = 0;
+        lRear++;
+        lQueue[lRear] = val;
+        updateLinearUI();
+    }
+
+    function deqLinear() {
+        if(lFront === -1 || lFront > lRear) return;
+        lQueue[lFront] = null;
+        lFront++;
+        if(lFront > lRear) { lFront = -1; lRear = -1; }
+        updateLinearUI();
+    }
+
+    // --- Circular Queue Logic ---
+    const C_SIZE = 8;
+    let cQueue = new Array(C_SIZE).fill(null);
+    let cFront = -1;
+    let cRear = -1;
+
+    function initCircular() {
+        const container = document.getElementById('c-container');
+        for(let i=0; i<C_SIZE; i++) {
+            const angle = (i * 2 * Math.PI) / C_SIZE;
+            const x = 150 + 100 * Math.cos(angle) - 25;
+            const y = 150 + 100 * Math.sin(angle) - 25;
+            
+            const slot = document.createElement('div');
+            slot.id = 'cs'+i;
+            slot.className = 'c-slot';
+            slot.style.left = x + 'px';
+            slot.style.top = y + 'px';
+            container.appendChild(slot);
+        }
+        updateCircularUI();
+    }
+
+    function updateCircularUI() {
+        for(let i=0; i<C_SIZE; i++) {
+            const el = document.getElementById('cs'+i);
+            el.innerText = cQueue[i] || i;
+            el.className = 'c-slot' + (cQueue[i] ? ' active' : '');
+            
+            if(i === cFront) el.classList.add('f-highlight');
+            if(i === cRear) el.classList.add('r-highlight');
+
+            // Remove old labels
+            const existing = document.getElementById('label-'+i);
+            if(existing) existing.remove();
+
+            // Add dynamic Front/Rear labels
+            if(i === cFront || i === cRear) {
+                const label = document.createElement('div');
+                label.id = 'label-'+i;
+                label.className = 'c-label';
+                label.style.left = (parseFloat(el.style.left) + 10) + 'px';
+                label.style.top = (parseFloat(el.style.top) - 15) + 'px';
+                
+                let text = [];
+                if(i === cFront) text.push('FRONT');
+                if(i === cRear) text.push('REAR');
+                label.innerText = text.join(' & ');
+                label.style.color = i === cFront ? 'var(--front-color)' : 'var(--rear-color)';
+                document.getElementById('c-container').appendChild(label);
+            }
+        }
+    }
+
+    function enqCircular() {
+        const val = document.getElementById('c-input').value;
+        if(!val) return;
+        if((cRear + 1) % C_SIZE === cFront) return; // Full
+
+        if(cFront === -1) cFront = 0;
+        cRear = (cRear + 1) % C_SIZE;
+        cQueue[cRear] = val;
+        updateCircularUI();
+    }
+
+    function deqCircular() {
+        if(cFront === -1) return; // Empty
+        cQueue[cFront] = null;
+        if(cFront === cRear) {
+            cFront = -1; cRear = -1;
+        } else {
+            cFront = (cFront + 1) % C_SIZE;
+        }
+        updateCircularUI();
+    }
+
+    initCircular();
+    updateLinearUI();
+</script>
+
+</body>
+</html>

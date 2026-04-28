@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hashing | Open & Closed Methods</title>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --card: #141414;
+            --accent: #fd79a8; /* Pink from your code */
+            --probing: #ffcc00;
+            --success: #00ff88;
+            --text: #e0e0e0;
+            --secondary: #777;
+            --border: #222;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container { max-width: 900px; width: 100%; }
+
+        h1 { font-weight: 300; letter-spacing: -1px; margin-bottom: 5px; }
+        .subtitle { color: var(--secondary); margin-bottom: 40px; font-size: 0.9rem; }
+
+        .card {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 30px;
+        }
+
+        h2 { font-size: 1.2rem; font-weight: 400; margin-bottom: 20px; color: #fff; }
+
+        /* Controls */
+        .controls { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        input, select {
+            background: #000; border: 1px solid #333; color: #fff;
+            padding: 10px; border-radius: 6px; outline: none;
+        }
+        button {
+            padding: 10px 15px; border-radius: 6px; cursor: pointer;
+            background: transparent; border: 1px solid #444; color: #ccc;
+            transition: 0.2s; font-size: 0.8rem;
+        }
+        button:hover { border-color: var(--success); color: var(--success); }
+        .status-msg { font-size: 0.85rem; color: var(--secondary); min-height: 1.2rem; margin-top: 10px; font-family: monospace; }
+
+        /* Chaining (Open Hashing) Visuals */
+        .hash-row { display: flex; align-items: center; margin-bottom: 8px; }
+        .hash-index {
+            width: 35px; height: 35px; border: 1px solid #333;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 4px; font-weight: bold; margin-right: 10px;
+            transition: 0.3s;
+        }
+        .hash-chain { display: flex; align-items: center; gap: 8px; }
+        .hash-value {
+            padding: 8px 12px; border: 1px solid var(--accent);
+            border-radius: 4px; background: rgba(253, 121, 168, 0.05);
+            font-weight: bold; font-size: 0.9rem;
+        }
+        .hash-arrow { color: #444; margin: 0 5px; }
+        .hash-arrow::after { content: '→'; }
+        .hash-empty { color: #333; font-size: 0.8rem; font-style: italic; }
+
+        /* Open Addressing (Closed Hashing) Visuals */
+        .oa-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 10px; margin-top: 20px;
+        }
+        .oa-slot {
+            height: 70px; border: 1px solid #333; border-radius: 8px;
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; position: relative; transition: 0.3s;
+            background: #000;
+        }
+        .oa-slot-index { position: absolute; top: 5px; left: 5px; font-size: 0.6rem; color: #555; }
+        .oa-slot-value { font-weight: bold; font-size: 1.1rem; }
+        
+        /* Animation States */
+        .probing { border-color: var(--probing) !important; background: rgba(255, 204, 0, 0.1); transform: scale(1.05); }
+        .inserted { border-color: var(--success) !important; background: rgba(0, 255, 136, 0.1); }
+        .filled { border-color: #444; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Hashing Visualizer</h1>
+        <p class="subtitle">Exploring Separate Chaining and Open Addressing techniques.</p>
+    </header>
+
+    <!-- 1. Open Hashing (Separate Chaining) -->
+    <section class="card">
+        <h2>1. Separate Chaining (Open Hashing)</h2>
+        <div class="controls">
+            <input type="number" id="hc-input" placeholder="Key">
+            <button onclick="HashChain.insert()">Insert</button>
+            <button onclick="HashChain.searchVal()">Search</button>
+            <button onclick="HashChain.deleteVal()">Delete</button>
+            <button onclick="HashChain.clear()">Clear</button>
+        </div>
+        <div id="hc-status" class="status-msg"></div>
+        <div id="hc-viz" style="margin-top: 20px;"></div>
+    </section>
+
+    <!-- 2. Closed Hashing (Open Addressing) -->
+    <section class="card">
+        <h2>2. Open Addressing (Closed Hashing)</h2>
+        <div class="controls">
+            <select id="hoa-method">
+                <option value="linear">Linear Probing</option>
+                <option value="quadratic">Quadratic Probing</option>
+                <option value="double">Double Hashing</option>
+            </select>
+            <input type="number" id="hoa-input" placeholder="Key" style="width: 80px;">
+            <button onclick="HOA.insert()">Insert</button>
+            <button onclick="HOA.searchVal()">Search</button>
+            <button onclick="HOA.deleteVal()">Delete</button>
+            <button onclick="HOA.clear()">Clear</button>
+        </div>
+        <div id="hoa-status" class="status-msg"></div>
+        <div id="hoa-viz" class="oa-grid"></div>
+    </section>
+</div>
+
+<script>
+const sleep = (ms) => new Promise(res => setTimeout(res, ms));
+
+// =====================================================
+// HASH TABLE - CHAINING (OPEN HASHING)
+// =====================================================
+const HashChain = {
+    size: 7,
+    table: [],
+
+    init() {
+        this.table = Array.from({ length: this.size }, () => []);
+        this.render();
+    },
+
+    hash(key) { return Math.abs(key) % this.size; },
+
+    render(highlightBucket = -1, highlightVal = null) {
+        const viz = document.getElementById('hc-viz');
+        let html = '';
+        this.table.forEach((bucket, i) => {
+            html += `<div class="hash-row">
+                <div class="hash-index" style="${i === highlightBucket ? 'border-color:var(--accent);background:rgba(253,121,168,0.15);' : ''}">${i}</div>`;
+            if (bucket.length === 0) {
+                html += '<div class="hash-arrow"></div><div class="hash-empty">Empty</div>';
+            } else {
+                html += '<div class="hash-arrow"></div>';
+                html += '<div class="hash-chain">';
+                bucket.forEach((val, j) => {
+                    const isHighlight = highlightVal === val && i === highlightBucket;
+                    html += `<div class="hash-value" style="${isHighlight ? 'border-color:var(--success);background:rgba(0,255,136,0.1);' : ''}">${val}</div>`;
+                    if (j < bucket.length - 1) html += '<div class="hash-arrow"></div>';
+                });
+                html += '</div>';
+            }
+            html += '</div>';
+        });
+        viz.innerHTML = html;
+    },
+
+    insert() {
+        const val = parseInt(document.getElementById('hc-input').value);
+        if (isNaN(val)) return alert('Enter a value');
+        const idx = this.hash(val);
+        if (!this.table[idx].includes(val)) this.table[idx].push(val);
+        this.render(idx, val);
+        document.getElementById('hc-status').innerHTML = `Inserted ${val} at bucket ${idx}.`;
+    },
+
+    searchVal() {
+        const val = parseInt(document.getElementById('hc-input').value);
+        if (isNaN(val)) return alert('Enter a value');
+        const idx = this.hash(val);
+        const found = this.table[idx].includes(val);
+        this.render(idx, found ? val : null);
+        document.getElementById('hc-status').innerHTML = found ? `✅ Found ${val} in bucket ${idx}!` : `❌ ${val} not found.`;
+    },
+
+    deleteVal() {
+        const val = parseInt(document.getElementById('hc-input').value);
+        if (isNaN(val)) return alert('Enter a value');
+        const idx = this.hash(val);
+        const pos = this.table[idx].indexOf(val);
+        if (pos !== -1) {
+            this.table[idx].splice(pos, 1);
+            this.render(idx);
+            document.getElementById('hc-status').innerHTML = `Deleted ${val} from bucket ${idx}.`;
+        } else {
+            document.getElementById('hc-status').innerHTML = `❌ ${val} not found.`;
+        }
+    },
+
+    clear() { this.init(); document.getElementById('hc-status').innerHTML = 'Cleared.'; }
+};
+
+// =====================================================
+// HASH TABLE - OPEN ADDRESSING (CLOSED HASHING)
+// =====================================================
+const HOA = {
+    size: 11,
+    table: [],
+    DELETED: Symbol('DELETED'),
+
+    init() {
+        this.table = new Array(this.size).fill(null);
+        this.render();
+    },
+
+    hash(key) { return Math.abs(key) % this.size; },
+    hash2(key) { return 7 - (Math.abs(key) % 7); },
+
+    probe(key, i, method) {
+        const h = this.hash(key);
+        switch (method) {
+            case 'linear': return (h + i) % this.size;
+            case 'quadratic': return (h + i * i) % this.size;
+            case 'double': return (h + i * this.hash2(key)) % this.size;
+        }
+    },
+
+    render(highlights = {}) {
+        const viz = document.getElementById('hoa-viz');
+        let html = '';
+        this.table.forEach((val, i) => {
+            let cls = '';
+            if (val !== null && val !== this.DELETED) cls = 'filled';
+            if (highlights.probing && highlights.probing.includes(i)) cls += ' probing';
+            if (highlights.inserted === i) cls = 'inserted';
+            
+            html += `<div class="oa-slot ${cls}">
+                <div class="oa-slot-index">[${i}]</div>
+                <div class="oa-slot-value">${val === null ? '' : val === this.DELETED ? '🗑' : val}</div>
+            </div>`;
+        });
+        viz.innerHTML = html;
+    },
+
+    async insert() {
+        const val = parseInt(document.getElementById('hoa-input').value);
+        if (isNaN(val)) return alert('Enter a value');
+        const method = document.getElementById('hoa-method').value;
+        const status = document.getElementById('hoa-status');
+        const probed = [];
+
+        for (let i = 0; i < this.size; i++) {
+            const idx = this.probe(val, i, method);
+            probed.push(idx);
+            this.render({ probing: probed });
+            status.innerHTML = `Probing index ${idx}...`;
+            await sleep(300);
+
+            if (this.table[idx] === null || this.table[idx] === this.DELETED) {
+                this.table[idx] = val;
+                this.render({ inserted: idx });
+                status.innerHTML = `✅ Inserted ${val} at index ${idx}.`;
+                return;
+            }
+        }
+        status.innerHTML = '❌ Table Full!';
+    },
+
+    async searchVal() {
+        const val = parseInt(document.getElementById('hoa-input').value);
+        if (isNaN(val)) return alert('Enter a value');
+        const method = document.getElementById('hoa-method').value;
+        const status = document.getElementById('hoa-status');
+        const probed = [];
+
+        for (let i = 0; i < this.size; i++) {
+            const idx = this.probe(val, i, method);
+            probed.push(idx);
+            this.render({ probing: probed });
+            await sleep(300);
+
+            if (this.table[idx] === null) {
+                status.innerHTML = `❌ ${val} not found.`;
+                return;
+            }
+            if (this.table[idx] === val) {
+                this.render({ inserted: idx });
+                status.innerHTML = `✅ Found ${val} at index ${idx}!`;
+                return;
+            }
+        }
+        status.innerHTML = `❌ Not found.`;
+    },
+
+    async deleteVal() {
+        const val = parseInt(document.getElementById('hoa-input').value);
+        if (isNaN(val)) return;
+        const method = document.getElementById('hoa-method').value;
+        for (let i = 0; i < this.size; i++) {
+            const idx = this.probe(val, i, method);
+            if (this.table[idx] === null) return;
+            if (this.table[idx] === val) {
+                this.table[idx] = this.DELETED;
+                this.render();
+                return;
+            }
+        }
+    },
+
+    clear() { this.init(); document.getElementById('hoa-status').innerHTML = 'Cleared.'; }
+};
+
+// Initialize
+HashChain.init();
+HOA.init();
+</script>
+</body>
+</html>

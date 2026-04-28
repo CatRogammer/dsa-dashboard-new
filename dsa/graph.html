@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graph Algorithms Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a1a3e, #2d1b69);
+            padding: 20px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #6c63ff;
+            box-shadow: 0 4px 20px rgba(108, 99, 255, 0.3);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            background: linear-gradient(90deg, #6c63ff, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header .subtitle {
+            font-size: 14px;
+            color: #8888aa;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            background: #111336;
+            padding: 10px 20px;
+            gap: 5px;
+            overflow-x: auto;
+            border-bottom: 1px solid #2a2a5a;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            color: #8888aa;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            background: #1a1a4a;
+            color: #b0b0ff;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #6c63ff, #5a52d5);
+            color: white;
+            box-shadow: 0 -2px 10px rgba(108, 99, 255, 0.4);
+        }
+
+        /* Main Container */
+        .main-container {
+            display: flex;
+            height: calc(100vh - 120px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            background: #0f1135;
+            border-right: 1px solid #2a2a5a;
+            padding: 20px;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        .sidebar h3 {
+            color: #6c63ff;
+            margin-bottom: 15px;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #161849;
+            border-radius: 10px;
+            border: 1px solid #2a2a5a;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #aaaacc;
+            font-weight: 500;
+        }
+
+        .control-group select,
+        .control-group input {
+            width: 100%;
+            padding: 8px 12px;
+            background: #0a0e27;
+            border: 1px solid #3a3a6a;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .control-group select:focus,
+        .control-group input:focus {
+            border-color: #6c63ff;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6c63ff, #5a52d5);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(108, 99, 255, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #00c853, #009624);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 200, 83, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ff9100, #e65100);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 145, 0, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff1744, #d50000);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 23, 68, 0.4);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Canvas Area */
+        .canvas-container {
+            flex: 1;
+            position: relative;
+            background: #0d0f2b;
+            overflow: hidden;
+        }
+
+        #graphCanvas {
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+
+        .canvas-overlay {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .canvas-overlay .btn {
+            width: auto;
+            padding: 8px 14px;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .canvas-overlay .btn:hover {
+            opacity: 1;
+        }
+
+        /* Info Panel */
+        .info-panel {
+            height: 250px;
+            background: #0f1135;
+            border-top: 1px solid #2a2a5a;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .info-section {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            border-right: 1px solid #2a2a5a;
+        }
+
+        .info-section:last-child {
+            border-right: none;
+        }
+
+        .info-section h4 {
+            color: #6c63ff;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-section h4 .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Algorithm Steps */
+        .step-list {
+            list-style: none;
+            font-size: 12px;
+        }
+
+        .step-list li {
+            padding: 4px 8px;
+            margin-bottom: 2px;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        .step-list li.active {
+            background: rgba(108, 99, 255, 0.2);
+            color: #b0b0ff;
+        }
+
+        .step-list li.completed {
+            color: #00c853;
+        }
+
+        .step-list li.current {
+            background: rgba(255, 145, 0, 0.2);
+            color: #ffab40;
+            font-weight: bold;
+        }
+
+        /* Matrix Table */
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .matrix-table th,
+        .matrix-table td {
+            padding: 4px 8px;
+            text-align: center;
+            border: 1px solid #2a2a5a;
+        }
+
+        .matrix-table th {
+            background: #1a1a4a;
+            color: #6c63ff;
+        }
+
+        .matrix-table td {
+            background: #0d0f2b;
+        }
+
+        .matrix-table td.highlight {
+            background: rgba(108, 99, 255, 0.3);
+            color: #fff;
+        }
+
+        .matrix-table td.path {
+            background: rgba(0, 200, 83, 0.3);
+            color: #69f0ae;
+        }
+
+        .matrix-table td.infinity {
+            color: #555;
+        }
+
+        /* Algorithm Description Cards */
+        .algo-card {
+            background: #161849;
+            border: 1px solid #2a2a5a;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .algo-card h5 {
+            color: #00d4ff;
+            margin-bottom: 8px;
+        }
+
+        .algo-card p {
+            font-size: 12px;
+            color: #8888aa;
+            line-height: 1.6;
+        }
+
+        .complexity {
+            display: inline-block;
+            padding: 2px 8px;
+            background: rgba(108, 99, 255, 0.2);
+            border-radius: 4px;
+            font-size: 11px;
+            color: #b0b0ff;
+            margin-top: 5px;
+        }
+
+        /* Tab Panels */
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: flex;
+        }
+
+        /* Speed Control */
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .speed-control input[type="range"] {
+            -webkit-appearance: none;
+            height: 6px;
+            background: #2a2a5a;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .speed-control input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #6c63ff;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            color: #8888aa;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 20px;
+            background: #0a0c25;
+            border-top: 1px solid #2a2a5a;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00c853;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0e27;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #3a3a6a;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6c63ff;
+        }
+
+        /* Edge weight input popup */
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .popup-overlay.active {
+            display: flex;
+        }
+
+        .popup-box {
+            background: #161849;
+            border: 1px solid #6c63ff;
+            border-radius: 12px;
+            padding: 25px;
+            min-width: 300px;
+            box-shadow: 0 10px 40px rgba(108, 99, 255, 0.3);
+        }
+
+        .popup-box h3 {
+            color: #6c63ff;
+            margin-bottom: 15px;
+        }
+
+        .popup-box input {
+            width: 100%;
+            padding: 10px;
+            background: #0a0e27;
+            border: 1px solid #3a3a6a;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 16px;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        .popup-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .popup-buttons .btn {
+            flex: 1;
+        }
+
+        /* Mode indicator */
+        .mode-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 6px 14px;
+            background: rgba(108, 99, 255, 0.3);
+            border: 1px solid #6c63ff;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #b0b0ff;
+            z-index: 10;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: 12px 24px;
+            background: #161849;
+            border: 1px solid #6c63ff;
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 14px;
+            z-index: 2000;
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Adjacency list display */
+        .adj-list-item {
+            font-size: 12px;
+            padding: 3px 0;
+            color: #aaaacc;
+        }
+
+        .adj-list-item span.node-label {
+            color: #6c63ff;
+            font-weight: bold;
+        }
+
+        .adj-list-item span.arrow {
+            color: #ff9100;
+        }
+
+        .adj-list-item span.weight {
+            color: #00c853;
+        }
+
+        /* Result highlight */
+        .result-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #00d4ff;
+            margin: 5px 0;
+        }
+
+        .result-label {
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .result-card {
+            background: #161849;
+            border-radius: 8px;
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-left: 3px solid #6c63ff;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .info-panel {
+                flex-direction: column;
+                height: 300px;
+            }
+            .info-section {
+                border-right: none;
+                border-bottom: 1px solid #2a2a5a;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 250px;
+            }
+            .main-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+    <div>
+        <h1>📊 Graph Algorithms Dashboard</h1>
+        <div class="subtitle">Interactive Visualization of Graph Traversal & Shortest Path Algorithms</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+        <span style="font-size:12px;color:#8888aa;">Nodes: <span id="nodeCount">0</span> | Edges: <span id="edgeCount">0</span></span>
+    </div>
+</div>
+
+<!-- Navigation Tabs -->
+<div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('traversal')">🔍 DFS / BFS</button>
+    <button class="nav-tab" onclick="switchTab('dijkstra')">📍 Dijkstra</button>
+    <button class="nav-tab" onclick="switchTab('bellman')">⚡ Bellman-Ford</button>
+    <button class="nav-tab" onclick="switchTab('floyd')">🔄 Floyd-Warshall</button>
+    <button class="nav-tab" onclick="switchTab('representation')">📋 Graph Representation</button>
+    <button class="nav-tab" onclick="switchTab('comparison')">📊 Comparison</button>
+</div>
+
+<!-- Main Container -->
+<div class="main-container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h3>⚙️ Controls</h3>
+
+        <div class="control-group">
+            <label>Interaction Mode</label>
+            <select id="modeSelect" onchange="changeMode()">
+                <option value="addNode">Add Node (Click Canvas)</option>
+                <option value="addEdge">Add Edge (Click 2 Nodes)</option>
+                <option value="move">Move Node (Drag)</option>
+                <option value="delete">Delete (Click Node/Edge)</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>Graph Type</label>
+            <select id="graphType" onchange="toggleGraphType()">
+                <option value="undirected">Undirected</option>
+                <option value="directed">Directed</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>Weighted Graph</label>
+            <select id="weightedSelect">
+                <option value="yes">Weighted</option>
+                <option value="no">Unweighted</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>Source Node</label>
+            <select id="sourceNode"><option value="">-- Select --</option></select>
+        </div>
+
+        <div class="control-group" id="targetGroup">
+            <label>Target Node (for path)</label>
+            <select id="targetNode"><option value="">-- Select --</option></select>
+        </div>
+
+        <div class="control-group">
+            <label>Animation Speed</label>
+            <div class="speed-control">
+                <span>Fast</span>
+                <input type="range" id="speedSlider" min="100" max="2000" value="700" style="flex:1;">
+                <span>Slow</span>
+            </div>
+        </div>
+
+        <button class="btn btn-success" onclick="runAlgorithm()">▶ Run Algorithm</button>
+        <button class="btn btn-warning" onclick="stepAlgorithm()">⏭ Step</button>
+        <button class="btn btn-danger" onclick="resetVisualization()">⏹ Reset</button>
+
+        <div style="margin-top:15px;">
+            <button class="btn btn-primary" onclick="loadSampleGraph(1)">📌 Sample Graph 1</button>
+            <button class="btn btn-primary" onclick="loadSampleGraph(2)">📌 Sample Graph 2</button>
+            <button class="btn btn-danger btn-sm" onclick="clearGraph()" style="margin-top:5px;">🗑 Clear All</button>
+        </div>
+
+        <div style="margin-top:15px;">
+            <div class="legend">
+                <div class="legend-item"><div class="legend-color" style="background:#6c63ff;"></div> Default</div>
+                <div class="legend-item"><div class="legend-color" style="background:#ff9100;"></div> Visiting</div>
+                <div class="legend-item"><div class="legend-color" style="background:#00c853;"></div> Visited</div>
+                <div class="legend-item"><div class="legend-color" style="background:#ff1744;"></div> Path</div>
+                <div class="legend-item"><div class="legend-color" style="background:#00d4ff;"></div> Current</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content-area">
+        <!-- Canvas -->
+        <div class="canvas-container">
+            <div class="mode-badge" id="modeBadge">Mode: Add Node</div>
+            <canvas id="graphCanvas"></canvas>
+            <div class="canvas-overlay">
+                <button class="btn btn-primary btn-sm" onclick="zoomIn()">🔍+</button>
+                <button class="btn btn-primary btn-sm" onclick="zoomOut()">🔍-</button>
+                <button class="btn btn-primary btn-sm" onclick="resetZoom()">↺</button>
+            </div>
+        </div>
+
+        <!-- Info Panels -->
+        <!-- Traversal Panel -->
+        <div class="info-panel tab-panel active" id="panel-traversal">
+            <div class="info-section">
+                <h4><span class="dot" style="background:#6c63ff;"></span> Algorithm Info</h4>
+                <div class="algo-card">
+                    <h5>Depth-First Search (DFS)</h5>
+                    <p>Explores as far as possible along each branch before backtracking. Uses a stack (or recursion).</p>
+                    <span class="complexity">Time: O(V + E) | Space: O(V)</span>
+                </div>
+                <div class="algo-card">
+                    <h5>Breadth-First Search (BFS)</h5>
+                    <p>Explores all neighbors at the present depth before moving to nodes at the next depth. Uses a queue.</p>
+                    <span class="complexity">Time: O(V + E) | Space: O(V)</span>
+                </div>
+            </div>
+            <div class="info-section">
+                <h4><span class="dot" style="background:#ff9100;"></span> Traversal Steps</h4>
+                <ul class="step-list" id="traversalSteps"></ul>
+            </div>
+            <div class="info-section">
+                <h4><span class="dot" style="background:#00c853;"></span> Results</h4>
+                <div id="traversalResult"></div>
+            </div>
+        </div>
+
+        <!-- Dijkstra Panel -->
+        <div class="info-panel tab-panel" id="panel-dijkstra">
+            <div class="info-section">
+                <h4><span class="dot" style="background:#6c63ff;"></span> Dijkstra's Algorithm</h4>
+                <div class="algo-card">
+                    <h5>Single Source Shortest Path</h5>
+                    <p>Finds the shortest path from a source to all other vertices. Uses a priority queue (min-heap). <strong>Cannot handle negative weights.</strong></p>
+                    <span class="complexity">Time: O((V + E) log V) | Space: O(V)</span>
+                </div>
+            </div>
+            <div class="info-section">
+                <h4><span class="dot" style="background:#ff9100;"></span> Distance Table</h4>
+                <div id="dijkstraTable"></div>
+            </div>
+            <div class="info-section">
+                <h4><span class="dot" style="background:#00c853;"></span> Results</h4>
+                <div id="dijkstraResult"></div>
+            </div>
+        </div>
+
+        <!-- Bellman-Ford Panel -->
+        <div class="info-panel tab-panel" id="panel-bellman">
+            <div class="info-section">
+                <h4><span class="dot" style="background:#6c63ff;"></span> Bellman-Ford Algorithm</h4>
+                <div class="algo-card">
+                    <h5>Single Source with Negative Weights</h5>
+                    <p>Finds shortest paths from a source vertex. <strong>Can detect negative weight cycles.</strong> Relaxes all edges V-1 times.</p>
+                    <span class="complexity">Time: O(V × E) | Space: O(V)</span>
+                </div>
+            </div>
+            <div class="info-section">
+                <h4><span class="dot" style="background:#ff9100;"></span> Relaxation Steps</h4>
+                <ul class="step-list" id="bellmanSteps"></ul>
+            </div>
+            <div class="info-section">
+                <h4><span class="dot" style="background:#00c853;"></span> Results</h4>
+                <div id="bellmanResult"></div>
+            </div>
+        </div>
+
+        <!-- Floyd-Warshall Panel -->
+        <div class="info-panel tab-panel" id="panel-floyd">
+            <div class="info-section">
+                <h4><span class="dot" style="background:#6c63ff;"></span> Floyd-Warshall Algorithm</h4>
+                <div class="algo-card">
+                    <h5>All-Pairs Shortest Paths</h5>
+                    <p>Finds shortest distances between <strong>every pair</strong> of vertices. Uses dynamic programming with intermediate vertices.</p>
+                    <span class="complexity">Time: O(V³) | Space: O(V²)</span>
+                </div>
+            </div>
+            <div class="info-section" style="flex:2;">
+                <h4><span class="dot" style="background:#ff9100;"></span> Distance Matrix</h4>
+                <div id="floydMatrix"></div>
+            </div>
+        </div>
+
+        <!-- Representation Panel -->
+        <div class="info-panel tab-panel" id="panel-representation">
+            <div class="info-section">
+                <h4><span class="dot" style="background:#6c63ff;"></span> Adjacency Matrix</h4>
+                <div id="adjMatrix"></div>
+            </div>
+            <div class="info-section">
+                <h4><span class="dot" style="background:#ff9100;"></span> Adjacency List</h4>
+                <div id="adjList"></div>
+            </div>
+            <div class="info-section">
+                <h4><span class="dot" style="background:#00c853;"></span> Edge List</h4>
+                <div id="edgeList"></div>
+            </div>
+        </div>
+
+        <!-- Comparison Panel -->
+        <div class="info-panel tab-panel" id="panel-comparison">
+            <div class="info-section" style="flex:3;">
+                <h4><span class="dot" style="background:#6c63ff;"></span> Algorithm Comparison</h4>
+                <table class="matrix-table" style="font-size:13px;">
+                    <thead>
+                        <tr>
+                            <th>Algorithm</th>
+                            <th>Type</th>
+                            <th>Time</th>
+                            <th>Space</th>
+                            <th>Neg. Weights</th>
+                            <th>Neg. Cycles</th>
+                            <th>Use Case</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="color:#6c63ff;font-weight:bold;">DFS</td>
+                            <td>Traversal</td>
+                            <td>O(V+E)</td>
+                            <td>O(V)</td>
+                            <td>N/A</td>
+                            <td>N/A</td>
+                            <td>Connectivity, Cycles</td>
+                        </tr>
+                        <tr>
+                            <td style="color:#00d4ff;font-weight:bold;">BFS</td>
+                            <td>Traversal</td>
+                            <td>O(V+E)</td>
+                            <td>O(V)</td>
+                            <td>N/A</td>
+                            <td>N/A</td>
+                            <td>Shortest (unweighted)</td>
+                        </tr>
+                        <tr>
+                            <td style="color:#00c853;font-weight:bold;">Dijkstra</td>
+                            <td>SSSP</td>
+                            <td>O((V+E)logV)</td>
+                            <td>O(V)</td>
+                            <td style="color:#ff1744;">✗ No</td>
+                            <td style="color:#ff1744;">✗ No</td>
+                            <td>GPS, Networks</td>
+                        </tr>
+                        <tr>
+                            <td style="color:#ff9100;font-weight:bold;">Bellman-Ford</td>
+                            <td>SSSP</td>
+                            <td>O(V×E)</td>
+                            <td>O(V)</td>
+                            <td style="color:#00c853;">✓ Yes</td>
+                            <td style="color:#00c853;">✓ Detects</td>
+                            <td>Currency exchange</td>
+                        </tr>
+                        <tr>
+                            <td style="color:#e040fb;font-weight:bold;">Floyd-Warshall</td>
+                            <td>APSP</td>
+                            <td>O(V³)</td>
+                            <td>O(V²)</td>
+                            <td style="color:#00c853;">✓ Yes</td>
+                            <td style="color:#00c853;">✓ Detects</td>
+                            <td>All pairs distance</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div style="margin-top:15px;">
+                    <div class="algo-card">
+                        <h5>SSSP = Single Source Shortest Path</h5>
+                        <p>Finds shortest path from one source to all other vertices.</p>
+                    </div>
+                    <div class="algo-card">
+                        <h5>APSP = All Pairs Shortest Path</h5>
+                        <p>Finds shortest path between every pair of vertices in the graph.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Status Bar -->
+<div class="status-bar">
+    <div class="status-indicator">
+        <div class="status-dot"></div>
+        <span>Ready</span>
+    </div>
+    <span id="statusText">Click on canvas to add nodes</span>
+</div>
+
+<!-- Weight Input Popup -->
+<div class="popup-overlay" id="weightPopup">
+    <div class="popup-box">
+        <h3>Edge Weight</h3>
+        <input type="number" id="weightInput" placeholder="Enter weight..." value="1">
+        <div class="popup-buttons">
+            <button class="btn btn-success" onclick="confirmEdge()">Confirm</button>
+            <button class="btn btn-danger" onclick="cancelEdge()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== GRAPH DATA STRUCTURE ====================
+const graph = {
+    nodes: [],      // {id, label, x, y, color}
+    edges: [],      // {from, to, weight, color}
+    directed: false,
+    nodeIdCounter: 0
+};
+
+// ==================== CANVAS SETUP ====================
+const canvas = document.getElementById('graphCanvas');
+const ctx = canvas.getContext('2d');
+let scale = 1;
+let offsetX = 0, offsetY = 0;
+let currentMode = 'addNode';
+let selectedNode = null;
+let edgeStartNode = null;
+let dragging = false;
+let dragNode = null;
+let currentTab = 'traversal';
+let animationRunning = false;
+let animationSteps = [];
+let animationIndex = 0;
+let animationTimer = null;
+let stepMode = false;
+
+function resizeCanvas() {
+    const container = canvas.parentElement;
+    canvas.width = container.clientWidth;
+    canvas.height = container.clientHeight;
+    draw();
+}
+
+window.addEventListener('resize', resizeCanvas);
+setTimeout(resizeCanvas, 100);
+
+// ==================== DRAWING ====================
+function draw() {
+    ctx.save();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Grid
+    drawGrid();
+
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
+
+    // Draw edges
+    graph.edges.forEach(edge => {
+        drawEdge(edge);
+    });
+
+    // Draw nodes
+    graph.nodes.forEach(node => {
+        drawNode(node);
+    });
+
+    ctx.restore();
+}
+
+function drawGrid() {
+    ctx.strokeStyle = '#151540';
+    ctx.lineWidth = 1;
+    const gridSize = 40;
+    for (let x = 0; x < canvas.width; x += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+    }
+    for (let y = 0; y < canvas.height; y += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+    }
+}
+
+function drawNode(node) {
+    const radius = 22;
+
+    // Glow
+    ctx.shadowColor = node.color || '#6c63ff';
+    ctx.shadowBlur = 15;
+
+    // Circle
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = node.color || '#6c63ff';
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+
+    // Border
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Label
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(node.label, node.x, node.y);
+}
+
+function drawEdge(edge) {
+    const fromNode = graph.nodes.find(n => n.id === edge.from);
+    const toNode = graph.nodes.find(n => n.id === edge.to);
+    if (!fromNode || !toNode) return;
+
+    const color = edge.color || '#3a3a6a';
+    const lineWidth = edge.color ? 3 : 1.5;
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+
+    if (edge.color) {
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 8;
+    }
+
+    const dx = toNode.x - fromNode.x;
+    const dy = toNode.y - fromNode.y;
+    const angle = Math.atan2(dy, dx);
+    const radius = 22;
+
+    const startX = fromNode.x + Math.cos(angle) * radius;
+    const startY = fromNode.y + Math.sin(angle) * radius;
+    const endX = toNode.x - Math.cos(angle) * radius;
+    const endY = toNode.y - Math.sin(angle) * radius;
+
+    ctx.beginPath();
+    ctx.moveTo(startX, startY);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+
+    // Arrow for directed
+    if (graph.directed) {
+        const arrowLen = 12;
+        const arrowAngle = Math.PI / 7;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(endX, endY);
+        ctx.lineTo(endX - arrowLen * Math.cos(angle - arrowAngle), endY - arrowLen * Math.sin(angle - arrowAngle));
+        ctx.lineTo(endX - arrowLen * Math.cos(angle + arrowAngle), endY - arrowLen * Math.sin(angle + arrowAngle));
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    // Weight label
+    if (document.getElementById('weightedSelect').value === 'yes') {
+        const midX = (fromNode.x + toNode.x) / 2;
+        const midY = (fromNode.y + toNode.y) / 2;
+        const offsetXW = -Math.sin(angle) * 15;
+        const offsetYW = Math.cos(angle) * 15;
+
+        ctx.fillStyle = '#0a0e27';
+        ctx.beginPath();
+        ctx.arc(midX + offsetXW, midY + offsetYW, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffab40';
+        ctx.font = 'bold 11px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(edge.weight, midX + offsetXW, midY + offsetYW);
+    }
+}
+
+// ==================== INTERACTION ====================
+function getMousePos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+        x: (e.clientX - rect.left - offsetX) / scale,
+        y: (e.clientY - rect.top - offsetY) / scale
+    };
+}
+
+function findNodeAt(x, y) {
+    return graph.nodes.find(n => {
+        const dx = n.x - x;
+        const dy = n.y - y;
+        return Math.sqrt(dx * dx + dy * dy) <= 25;
+    });
+}
+
+function findEdgeAt(x, y) {
+    for (let edge of graph.edges) {
+        const from = graph.nodes.find(n => n.id === edge.from);
+        const to = graph.nodes.find(n => n.id === edge.to);
+        if (!from || !to) continue;
+        const dist = pointToLineDist(x, y, from.x, from.y, to.x, to.y);
+        if (dist < 10) return edge;
+    }
+    return null;
+}
+
+function pointToLineDist(px, py, x1, y1, x2, y2) {
+    const A = px - x1, B = py - y1, C = x2 - x1, D = y2 - y1;
+    const dot = A * C + B * D;
+    const lenSq = C * C + D * D;
+    let t = lenSq !== 0 ? dot / lenSq : -1;
+    t = Math.max(0, Math.min(1, t));
+    const nearX = x1 + t * C, nearY = y1 + t * D;
+    return Math.sqrt((px - nearX) ** 2 + (py - nearY) ** 2);
+}
+
+canvas.addEventListener('mousedown', (e) => {
+    const pos = getMousePos(e);
+    const node = findNodeAt(pos.x, pos.y);
+
+    if (currentMode === 'addNode' && !node) {
+        addNode(pos.x, pos.y);
+    } else if (currentMode === 'addEdge') {
+        if (node) {
+            if (!edgeStartNode) {
+                edgeStartNode = node;
+                node.color = '#00d4ff';
+                draw();
+                showToast(`Selected ${node.label}. Click another node.`);
+            } else {
+                if (edgeStartNode.id !== node.id) {
+                    const existing = graph.edges.find(e =>
+                        (e.from === edgeStartNode.id && e.to === node.id) ||
+                        (!graph.directed && e.from === node.id && e.to === edgeStartNode.id)
+                    );
+                    if (!existing) {
+                        if (document.getElementById('weightedSelect').value === 'yes') {
+                            showWeightPopup(edgeStartNode, node);
+                        } else {
+                            addEdge(edgeStartNode.id, node.id, 1);
+                        }
+                    } else {
+                        showToast('Edge already exists!');
+                    }
+                }
+                edgeStartNode.color = '#6c63ff';
+                edgeStartNode = null;
+                draw();
+            }
+        }
+    } else if (currentMode === 'move' && node) {
+        dragging = true;
+        dragNode = node;
+        canvas.style.cursor = 'grabbing';
+    } else if (currentMode === 'delete') {
+        if (node) {
+            deleteNode(node.id);
+        } else {
+            const edge = findEdgeAt(pos.x, pos.y);
+            if (edge) {
+                deleteEdge(edge);
+            }
+        }
+    }
+});
+
+canvas.addEventListener('mousemove', (e) => {
+    if (dragging && dragNode) {
+        const pos = getMousePos(e);
+        dragNode.x = pos.x;
+        dragNode.y = pos.y;
+        draw();
+    }
+});
+
+canvas.addEventListener('mouseup', () => {
+    dragging = false;
+    dragNode = null;
+    canvas.style.cursor = currentMode === 'move' ? 'grab' : 'crosshair';
+});
+
+// ==================== GRAPH OPERATIONS ====================
+function addNode(x, y) {
+    const id = graph.nodeIdCounter++;
+    const label = String.fromCharCode(65 + graph.nodes.length);
+    graph.nodes.push({ id, label, x, y, color: '#6c63ff' });
+    updateNodeSelectors();
+    updateInfo();
+    draw();
+    showToast(`Node ${label} added`);
+}
+
+function addEdge(fromId, toId, weight) {
+    graph.edges.push({ from: fromId, to: toId, weight: weight, color: null });
+    updateInfo();
+    draw();
+    showToast(`Edge added (weight: ${weight})`);
+}
+
+function deleteNode(id) {
+    graph.nodes = graph.nodes.filter(n => n.id !== id);
+    graph.edges = graph.edges.filter(e => e.from !== id && e.to !== id);
+    updateNodeSelectors();
+    updateInfo();
+    draw();
+    showToast('Node deleted');
+}
+
+function deleteEdge(edge) {
+    graph.edges = graph.edges.filter(e => e !== edge);
+    updateInfo();
+    draw();
+    showToast('Edge deleted');
+}
+
+function clearGraph() {
+    graph.nodes = [];
+    graph.edges = [];
+    graph.nodeIdCounter = 0;
+    resetVisualization();
+    updateNodeSelectors();
+    updateInfo();
+    draw();
+    showToast('Graph cleared');
+}
+
+// ==================== UI HELPERS ====================
+function changeMode() {
+    currentMode = document.getElementById('modeSelect').value;
+    const modeNames = { addNode: 'Add Node', addEdge: 'Add Edge', move: 'Move Node', delete: 'Delete' };
+    document.getElementById('modeBadge').textContent = 'Mode: ' + modeNames[currentMode];
+    canvas.style.cursor = currentMode === 'move' ? 'grab' : 'crosshair';
+    edgeStartNode = null;
+    graph.nodes.forEach(n => n.color = '#6c63ff');
+    draw();
+}
+
+function toggleGraphType() {
+    graph.directed = document.getElementById('graphType').value === 'directed';
+    draw();
+}
+
+function updateNodeSelectors() {
+    const sourceSelect = document.getElementById('sourceNode');
+    const targetSelect = document.getElementById('targetNode');
+    const currentSource = sourceSelect.value;
+    const currentTarget = targetSelect.value;
+
+    sourceSelect.innerHTML = '<option value="">-- Select --</option>';
+    targetSelect.innerHTML = '<option value="">-- Select --</option>';
+
+    graph.nodes.forEach(n => {
+        sourceSelect.innerHTML += `<option value="${n.id}">${n.label}</option>`;
+        targetSelect.innerHTML += `<option value="${n.id}">${n.label}</option>`;
+    });
+
+    sourceSelect.value = currentSource;
+    targetSelect.value = currentTarget;
+
+    document.getElementById('nodeCount').textContent = graph.nodes.length;
+    document.getElementById('edgeCount').textContent = graph.edges.length;
+}
+
+function updateInfo() {
+    document.getElementById('nodeCount').textContent = graph.nodes.length;
+    document.getElementById('edgeCount').textContent = graph.edges.length;
+    updateRepresentation();
+}
+
+function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + tab).classList.add('active');
+    if (tab === 'representation') updateRepresentation();
+}
+
+function showWeightPopup(fromNode, toNode) {
+    document.getElementById('weightPopup').classList.add('active');
+    document.getElementById('weightInput').value = '1';
+    document.getElementById('weightInput').focus();
+    window._pendingEdge = { from: fromNode, to: toNode };
+}
+
+function confirmEdge() {
+    const w = parseInt(document.getElementById('weightInput').value) || 1;
+    const pe = window._pendingEdge;
+    addEdge(pe.from.id, pe.to.id, w);
+    pe.from.color = '#6c63ff';
+    edgeStartNode = null;
+    document.getElementById('weightPopup').classList.remove('active');
+    draw();
+}
+
+function cancelEdge() {
+    if (window._pendingEdge) {
+        window._pendingEdge.from.color = '#6c63ff';
+    }
+    edgeStartNode = null;
+    document.getElementById('weightPopup').classList.remove('active');
+    draw();
+}
+
+document.getElementById('weightInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') confirmEdge();
+    if (e.key === 'Escape') cancelEdge();
+});
+
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+    document.getElementById('statusText').textContent = msg;
+}
+
+function zoomIn() { scale = Math.min(scale * 1.2, 3); draw(); }
+function zoomOut() { scale = Math.max(scale / 1.2, 0.3); draw(); }
+function resetZoom() { scale = 1; offsetX = 0; offsetY = 0; draw(); }
+
+// ==================== SAMPLE GRAPHS ====================
+function loadSampleGraph(num) {
+    clearGraph();
+    if (num === 1) {
+        // Simple weighted graph
+        const positions = [
+            { x: 150, y: 100 }, { x: 350, y: 80 }, { x: 550, y: 100 },
+            { x: 100, y: 280 }, { x: 300, y: 300 }, { x: 500, y: 280 }
+        ];
+        positions.forEach((p, i) => {
+            const id = graph.nodeIdCounter++;
+            graph.nodes.push({ id, label: String.fromCharCode(65 + i), x: p.x, y: p.y, color: '#6c63ff' });
+        });
+        const edges = [[0,1,4],[0,3,2],[1,2,5],[1,4,10],[2,5,3],[3,4,7],[4,5,1]];
+        edges.forEach(([f,t,w]) => graph.edges.push({ from: f, to: t, weight: w, color: null }));
+    } else if (num === 2) {
+        // Directed graph with negative weights (for Bellman-Ford)
+        document.getElementById('graphType').value = 'directed';
+        graph.directed = true;
+        const positions = [
+            { x: 100, y: 180 }, { x: 280, y: 80 }, { x: 460, y: 80 },
+            { x: 280, y: 300 }, { x: 460, y: 300 }
+        ];
+        positions.forEach((p, i) => {
+            const id = graph.nodeIdCounter++;
+            graph.nodes.push({ id, label: String.fromCharCode(65 + i), x: p.x, y: p.y, color: '#6c63ff' });
+        });
+        const edges = [[0,1,6],[0,3,7],[1,2,5],[1,3,8],[1,4,-4],[2,1,-2],[3,2,-3],[3,4,9],[4,0,2],[4,2,7]];
+        edges.forEach(([f,t,w]) => graph.edges.push({ from: f, to: t, weight: w, color: null }));
+    }
+    updateNodeSelectors();
+    updateInfo();
+    draw();
+    showToast(`Sample graph ${num} loaded`);
+}
+
+// ==================== GRAPH REPRESENTATIONS ====================
+function updateRepresentation() {
+    updateAdjMatrix();
+    updateAdjList();
+    updateEdgeList();
+}
+
+function updateAdjMatrix() {
+    const n = graph.nodes.length;
+    if (n === 0) {
+        document.getElementById('adjMatrix').innerHTML = '<p style="color:#666;font-size:12px;">No nodes yet</p>';
+        return;
+    }
+    let html = '<table class="matrix-table"><thead><tr><th></th>';
+    graph.nodes.forEach(node => html += `<th>${node.label}</th>`);
+    html += '</tr></thead><tbody>';
+
+    graph.nodes.forEach(row => {
+        html += `<tr><th>${row.label}</th>`;
+        graph.nodes.forEach(col => {
+            const edge = graph.edges.find(e =>
+                (e.from === row.id && e.to === col.id) ||
+                (!graph.directed && e.from === col.id && e.to === row.id)
+            );
+            if (edge) {
+                html += `<td class="highlight">${edge.weight}</td>`;
+            } else if (row.id === col.id) {
+                html += `<td>0</td>`;
+            } else {
+                html += `<td class="infinity">∞</td>`;
+            }
+        });
+        html += '</tr>';
+    });
+    html += '</tbody></table>';
+    document.getElementById('adjMatrix').innerHTML = html;
+}
+
+function updateAdjList() {
+    if (graph.nodes.length === 0) {
+        document.getElementById('adjList').innerHTML = '<p style="color:#666;font-size:12px;">No nodes yet</p>';
+        return;
+    }
+    let html = '';
+    graph.nodes.forEach(node => {
+        const neighbors = [];
+        graph.edges.forEach(e => {
+            if (e.from === node.id) {
+                const toNode = graph.nodes.find(n => n.id === e.to);
+                neighbors.push(`<span class="arrow">→</span> ${toNode.label} <span class="weight">(${e.weight})</span>`);
+            }
+            if (!graph.directed && e.to === node.id) {
+                const fromNode = graph.nodes.find(n => n.id === e.from);
+                neighbors.push(`<span class="arrow">→</span> ${fromNode.label} <span class="weight">(${e.weight})</span>`);
+            }
+        });
+        html += `<div class="adj-list-item"><span class="node-label">${node.label}</span>: ${neighbors.length > 0 ? neighbors.join(', ') : '<span style="color:#555;">∅</span>'}</div>`;
+    });
+    document.getElementById('adjList').innerHTML = html;
+}
+
+function updateEdgeList() {
+    if (graph.edges.length === 0) {
+        document.getElementById('edgeList').innerHTML = '<p style="color:#666;font-size:12px;">No edges yet</p>';
+        return;
+    }
+    let html = '<table class="matrix-table"><thead><tr><th>#</th><th>From</th><th>To</th><th>Weight</th></tr></thead><tbody>';
+    graph.edges.forEach((e, i) => {
+        const from = graph.nodes.find(n => n.id === e.from);
+        const to = graph.nodes.find(n => n.id === e.to);
+        html += `<tr><td>${i + 1}</td><td>${from ? from.label : '?'}</td><td>${to ? to.label : '?'}</td><td>${e.weight}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    document.getElementById('edgeList').innerHTML = html;
+}
+
+// ==================== ALGORITHM HELPERS ====================
+function getAdjList() {
+    const adj = {};
+    graph.nodes.forEach(n => adj[n.id] = []);
+    graph.edges.forEach(e => {
+        adj[e.from].push({ to: e.to, weight: e.weight });
+        if (!graph.directed) {
+            adj[e.to].push({ to: e.from, weight: e.weight });
+        }
+    });
+    return adj;
+}
+
+function getNodeLabel(id) {
+    const n = graph.nodes.find(n => n.id === id);
+    return n ? n.label : '?';
+}
+
+function resetVisualization() {
+    if (animationTimer) clearTimeout(animationTimer);
+    animationRunning = false;
+    animationSteps = [];
+    animationIndex = 0;
+    stepMode = false;
+    graph.nodes.forEach(n => n.color = '#6c63ff');
+    graph.edges.forEach(e => e.color = null);
+    draw();
+}
+
+// ==================== ALGORITHMS ====================
+
+// --- DFS ---
+function dfs(startId) {
+    const adj = getAdjList();
+    const visited = new Set();
+    const steps = [];
+    const order = [];
+
+    function dfsVisit(nodeId) {
+        visited.add(nodeId);
+        steps.push({ type: 'visit', node: nodeId, msg: `Visit ${getNodeLabel(nodeId)}` });
+        order.push(nodeId);
+
+        const neighbors = adj[nodeId] || [];
+        neighbors.sort((a, b) => getNodeLabel(a.to).localeCompare(getNodeLabel(b.to)));
+
+        for (const neighbor of neighbors) {
+            if (!visited.has(neighbor.to)) {
+                steps.push({ type: 'edge', from: nodeId, to: neighbor.to, msg: `Explore edge ${getNodeLabel(nodeId)} → ${getNodeLabel(neighbor.to)}` });
+                dfsVisit(neighbor.to);
+                steps.push({ type: 'backtrack', node: nodeId, msg: `Backtrack to ${getNodeLabel(nodeId)}` });
+            }
+        }
+        steps.push({ type: 'complete', node: nodeId, msg: `${getNodeLabel(nodeId)} complete` });
+    }
+
+    dfsVisit(startId);
+    return { steps, order };
+}
+
+// --- BFS ---
+function bfs(startId) {
+    const adj = getAdjList();
+    const visited = new Set();
+    const steps = [];
+    const order = [];
+    const queue = [startId];
+    visited.add(startId);
+    steps.push({ type: 'enqueue', node: startId, msg: `Enqueue ${getNodeLabel(startId)}` });
+
+    while (queue.length > 0) {
+        const current = queue.shift();
+        steps.push({ type: 'visit', node: current, msg: `Dequeue & Visit ${getNodeLabel(current)}` });
+        order.push(current);
+
+        const neighbors = adj[current] || [];
+        neighbors.sort((a, b) => getNodeLabel(a.to).localeCompare(getNodeLabel(b.to)));
+
+        for (const neighbor of neighbors) {
+            if (!visited.has(neighbor.to)) {
+                visited.add(neighbor.to);
+                queue.push(neighbor.to);
+                steps.push({ type: 'edge', from: current, to: neighbor.to, msg: `Enqueue ${getNodeLabel(neighbor.to)}` });
+            }
+        }
+        steps.push({ type: 'complete', node: current, msg: `${getNodeLabel(current)} fully explored` });
+    }
+    return { steps, order };
+}
+
+// --- Dijkstra ---
+function dijkstra(startId) {
+    const adj = getAdjList();
+    const dist = {};
+    const prev = {};
+    const visited = new Set();
+    const steps = [];
+
+    graph.nodes.forEach(n => { dist[n.id] = Infinity; prev[n.id] = null; });
+    dist[startId] = 0;
+    steps.push({ type: 'init', msg: `Initialize: dist[${getNodeLabel(startId)}] = 0, all others = ∞`, dist: { ...dist } });
+
+    const pq = [{ id: startId, dist: 0 }];
+
+    while (pq.length > 0) {
+        pq.sort((a, b) => a.dist - b.dist);
+        const { id: u } = pq.shift();
+
+        if (visited.has(u)) continue;
+        visited.add(u);
+
+        steps.push({ type: 'visit', node: u, msg: `Visit ${getNodeLabel(u)} (dist = ${dist[u]})`, dist: { ...dist } });
+
+        for (const neighbor of (adj[u] || [])) {
+            const v = neighbor.to;
+            const w = neighbor.weight;
+            const newDist = dist[u] + w;
+
+            steps.push({ type: 'edge', from: u, to: v, msg: `Check ${getNodeLabel(u)}→${getNodeLabel(v)}: ${dist[u]} + ${w} = ${newDist} vs ${dist[v] === Infinity ? '∞' : dist[v]}` });
+
+            if (newDist < dist[v]) {
+                dist[v] = newDist;
+                prev[v] = u;
+                pq.push({ id: v, dist: newDist });
+                steps.push({ type: 'relax', node: v, msg: `Relax ${getNodeLabel(v)}: dist = ${newDist}`, dist: { ...dist } });
+            }
+        }
+        steps.push({ type: 'complete', node: u, msg: `${getNodeLabel(u)} finalized`, dist: { ...dist } });
+    }
+
+    return { steps, dist, prev };
+}
+
+// --- Bellman-Ford ---
+function bellmanFord(startId) {
+    const dist = {};
+    const prev = {};
+    const steps = [];
+
+    graph.nodes.forEach(n => { dist[n.id] = Infinity; prev[n.id] = null; });
+    dist[startId] = 0;
+    steps.push({ type: 'init', msg: `Initialize: dist[${getNodeLabel(startId)}] = 0`, dist: { ...dist } });
+
+    const V = graph.nodes.length;
+    const allEdges = [];
+    graph.edges.forEach(e => {
+        allEdges.push({ from: e.from, to: e.to, weight: e.weight });
+        if (!graph.directed) {
+            allEdges.push({ from: e.to, to: e.from, weight: e.weight });
+        }
+    });
+
+    for (let i = 0; i < V - 1; i++) {
+        steps.push({ type: 'iteration', msg: `--- Iteration ${i + 1} of ${V - 1} ---` });
+        let changed = false;
+        for (const edge of allEdges) {
+            if (dist[edge.from] !== Infinity) {
+                const newDist = dist[edge.from] + edge.weight;
+                steps.push({ type: 'edge', from: edge.from, to: edge.to, msg: `Check ${getNodeLabel(edge.from)}→${getNodeLabel(edge.to)}: ${dist[edge.from]} + ${edge.weight} = ${newDist} vs ${dist[edge.to] === Infinity ? '∞' : dist[edge.to]}` });
+                if (newDist < dist[edge.to]) {
+                    dist[edge.to] = newDist;
+                    prev[edge.to] = edge.from;
+                    changed = true;
+                    steps.push({ type: 'relax', node: edge.to, msg: `✓ Relax ${getNodeLabel(edge.to)}: dist = ${newDist}`, dist: { ...dist } });
+                }
+            }
+        }
+        if (!changed) {
+            steps.push({ type: 'info', msg: 'No changes — early termination possible' });
+        }
+    }
+
+    // Check negative cycle
+    let negativeCycle = false;
+    for (const edge of allEdges) {
+        if (dist[edge.from] !== Infinity && dist[edge.from] + edge.weight < dist[edge.to]) {
+            negativeCycle = true;
+            steps.push({ type: 'error', msg: `⚠ Negative cycle detected: ${getNodeLabel(edge.from)}→${getNodeLabel(edge.to)}` });
+            break;
+        }
+    }
+
+    return { steps, dist, prev, negativeCycle };
+}
+
+// --- Floyd-Warshall ---
+function floydWarshall() {
+    const n = graph.nodes.length;
+    const nodeIds = graph.nodes.map(nd => nd.id);
+    const dist = {};
+    const next = {};
+    const steps = [];
+
+    // Initialize
+    nodeIds.forEach(i => {
+        dist[i] = {};
+        next[i] = {};
+        nodeIds.forEach(j => {
+            if (i === j) {
+                dist[i][j] = 0;
+                next[i][j] = j;
+            } else {
+                dist[i][j] = Infinity;
+                next[i][j] = null;
+            }
+        });
+    });
+
+    graph.edges.forEach(e => {
+        dist[e.from][e.to] = e.weight;
+        next[e.from][e.to] = e.to;
+        if (!graph.directed) {
+            dist[e.to][e.from] = e.weight;
+            next[e.to][e.from] = e.from;
+        }
+    });
+
+    steps.push({ type: 'init', msg: 'Initial distance matrix', dist: JSON.parse(JSON.stringify(dist)) });
+
+    for (const k of nodeIds) {
+        steps.push({ type: 'iteration', msg: `--- Intermediate vertex: ${getNodeLabel(k)} ---`, k });
+        for (const i of nodeIds) {
+            for (const j of nodeIds) {
+                if (dist[i][k] !== Infinity && dist[k][j] !== Infinity) {
+                    const through = dist[i][k] + dist[k][j];
+                    if (through < dist[i][j]) {
+                        dist[i][j] = through;
+                        next[i][j] = next[i][k];
+                        steps.push({
+                            type: 'relax', msg: `dist[${getNodeLabel(i)}][${getNodeLabel(j)}] = ${through} (via ${getNodeLabel(k)})`,
+                            i, j, k, dist: JSON.parse(JSON.stringify(dist))
+                        });
+                    }
+                }
+            }
+        }
+    }
+
+    return { steps, dist, next };
+}
+
+// ==================== RUN ALGORITHM ====================
+function runAlgorithm() {
+    const sourceId = document.getElementById('sourceNode').value;
+
+    if (graph.nodes.length === 0) {
+        showToast('Please create a graph first!');
+        return;
+    }
+
+    resetVisualization();
+    stepMode = false;
+
+    if (currentTab === 'traversal') {
+        if (!sourceId) { showToast('Please select a source node!'); return; }
+        runTraversal(parseInt(sourceId));
+    } else if (currentTab === 'dijkstra') {
+        if (!sourceId) { showToast('Please select a source node!'); return; }
+        runDijkstra(parseInt(sourceId));
+    } else if (currentTab === 'bellman') {
+        if (!sourceId) { showToast('Please select a source node!'); return; }
+        runBellmanFord(parseInt(sourceId));
+    } else if (currentTab === 'floyd') {
+        runFloydWarshall();
+    } else if (currentTab === 'representation') {
+        updateRepresentation();
+        showToast('Representations updated!');
+    }
+}
+
+function stepAlgorithm() {
+    if (animationSteps.length === 0) {
+        stepMode = true;
+        runAlgorithm();
+        return;
+    }
+    if (animationIndex < animationSteps.length) {
+        processStep(animationSteps[animationIndex]);
+        animationIndex++;
+    } else {
+        showToast('Algorithm complete!');
+    }
+}
+
+function runTraversal(sourceId) {
+    // Determine algorithm from a simple toggle — use DFS by default, BFS if ctrl key or alternate
+    const algo = prompt("Enter algorithm:\n1 = DFS\n2 = BFS", "1");
+    let result;
+    if (algo === '2') {
+        result = bfs(sourceId);
+        showToast('Running BFS...');
+    } else {
+        result = dfs(sourceId);
+        showToast('Running DFS...');
+    }
+
+    animationSteps = result.steps;
+    animationIndex = 0;
+
+    const stepsContainer = document.getElementById('traversalSteps');
+    stepsContainer.innerHTML = '';
+    result.steps.forEach((s, i) => {
+        stepsContainer.innerHTML += `<li id="tstep-${i}">${s.msg}</li>`;
+    });
+
+    // Show result
+    document.getElementById('traversalResult').innerHTML = `
+        <div class="result-card">
+            <div class="result-label">Traversal Order</div>
+            <div class="result-value">${result.order.map(id => getNodeLabel(id)).join(' → ')}</div>
+        </div>
+        <div class="result-card">
+            <div class="result-label">Nodes Visited</div>
+            <div class="result-value">${result.order.length} / ${graph.nodes.length}</div>
+        </div>
+    `;
+
+    if (!stepMode) animateSteps(stepsContainer, 'tstep');
+}
+
+function runDijkstra(sourceId) {
+    showToast('Running Dijkstra...');
+    const result = dijkstra(sourceId);
+    animationSteps = result.steps;
+    animationIndex = 0;
+
+    // Build result
+    const targetId = document.getElementById('targetNode').value;
+    let pathStr = '';
+    if (targetId && result.prev[parseInt(targetId)] !== undefined) {
+        const path = [];
+        let cur = parseInt(targetId);
+        while (cur !== null) {
+            path.unshift(cur);
+            cur = result.prev[cur];
+        }
+        pathStr = path.map(id => getNodeLabel(id)).join(' → ');
+    }
+
+    document.getElementById('dijkstraResult').innerHTML = `
+        <div class="result-card">
+            <div class="result-label">Distances from ${getNodeLabel(sourceId)}</div>
+            ${graph.nodes.map(n => `<div style="font-size:12px;margin:2px 0;"><strong style="color:#6c63ff;">${n.label}</strong>: ${result.dist[n.id] === Infinity ? '∞' : result.dist[n.id]}</div>`).join('')}
+        </div>
+        ${pathStr ? `<div class="result-card"><div class="result-label">Shortest Path to ${getNodeLabel(parseInt(targetId))}</div><div class="result-value">${pathStr}</div><div style="font-size:12px;color:#8888aa;">Distance: ${result.dist[parseInt(targetId)]}</div></div>` : ''}
+    `;
+
+    // Distance table
+    updateDijkstraTable(result);
+
+    if (!stepMode) animateSteps(null, null, result);
+}
+
+function updateDijkstraTable(result) {
+    let html = '<table class="matrix-table"><thead><tr><th>Node</th><th>Distance</th><th>Previous</th></tr></thead><tbody>';
+    graph.nodes.forEach(n => {
+        html += `<tr><td>${n.label}</td><td>${result.dist[n.id] === Infinity ? '∞' : result.dist[n.id]}</td><td>${result.prev[n.id] !== null ? getNodeLabel(result.prev[n.id]) : '-'}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    document.getElementById('dijkstraTable').innerHTML = html;
+}
+
+function runBellmanFord(sourceId) {
+    showToast('Running Bellman-Ford...');
+    const result = bellmanFord(sourceId);
+    animationSteps = result.steps;
+    animationIndex = 0;
+
+    const stepsContainer = document.getElementById('bellmanSteps');
+    stepsContainer.innerHTML = '';
+    result.steps.forEach((s, i) => {
+        stepsContainer.innerHTML += `<li id="bstep-${i}" style="${s.type === 'error' ? 'color:#ff1744;' : ''}">${s.msg}</li>`;
+    });
+
+    document.getElementById('bellmanResult').innerHTML = `
+        ${result.negativeCycle ? '<div class="result-card" style="border-left-color:#ff1744;"><div class="result-label" style="color:#ff1744;">⚠ Negative Cycle Detected!</div></div>' : ''}
+        <div class="result-card">
+            <div class="result-label">Distances from ${getNodeLabel(sourceId)}</div>
+            ${graph.nodes.map(n => `<div style="font-size:12px;margin:2px 0;"><strong style="color:#6c63ff;">${n.label}</strong>: ${result.dist[n.id] === Infinity ? '∞' : result.dist[n.id]}</div>`).join('')}
+        </div>
+    `;
+
+    if (!stepMode) animateSteps(stepsContainer, 'bstep');
+}
+
+function runFloydWarshall() {
+    showToast('Running Floyd-Warshall...');
+    const result = floydWarshall();
+    animationSteps = result.steps;
+    animationIndex = 0;
+
+    displayFloydMatrix(result.dist);
+    if (!stepMode) animateFloyd(result);
+}
+
+function displayFloydMatrix(dist) {
+    const nodeIds = graph.nodes.map(n => n.id);
+    let html = '<table class="matrix-table"><thead><tr><th>→</th>';
+    graph.nodes.forEach(n => html += `<th>${n.label}</th>`);
+    html += '</tr></thead><tbody>';
+
+    graph.nodes.forEach(row => {
+        html += `<tr><th>${row.label}</th>`;
+        graph.nodes.forEach(col => {
+            const val = dist[row.id][col.id];
+            const cls = val === Infinity ? 'infinity' : (val === 0 ? '' : 'highlight');
+            html += `<td class="${cls}">${val === Infinity ? '∞' : val}</td>`;
+        });
+        html += '</tr>';
+    });
+    html += '</tbody></table>';
+    document.getElementById('floydMatrix').innerHTML = html;
+}
+
+// ==================== ANIMATION ====================
+function animateSteps(container, prefix, extraData) {
+    if (animationRunning) return;
+    animationRunning = true;
+    const speed = parseInt(document.getElementById('speedSlider').value);
+
+    function step() {
+        if (animationIndex >= animationSteps.length || !animationRunning) {
+            animationRunning = false;
+            showToast('Algorithm complete!');
+            return;
+        }
+
+        const s = animationSteps[animationIndex];
+        processStep(s);
+
+        if (container && prefix) {
+            // Highlight current step
+            container.querySelectorAll('li').forEach(li => li.classList.remove('current'));
+            const li = document.getElementById(`${prefix}-${animationIndex}`);
+            if (li) {
+                li.classList.add('current');
+                li.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            // Mark previous as completed
+            for (let i = 0; i < animationIndex; i++) {
+                const prev = document.getElementById(`${prefix}-${i}`);
+                if (prev) prev.classList.add('completed');
+            }
+        }
+
+        animationIndex++;
+        animationTimer = setTimeout(step, speed);
+    }
+
+    step();
+}
+
+function animateFloyd(result) {
+    if (animationRunning) return;
+    animationRunning = true;
+    const speed = parseInt(document.getElementById('speedSlider').value);
+
+    function step() {
+        if (animationIndex >= animationSteps.length || !animationRunning) {
+            animationRunning = false;
+            displayFloydMatrix(result.dist);
+            showToast('Floyd-Warshall complete!');
+            return;
+        }
+
+        const s = animationSteps[animationIndex];
+        processStep(s);
+
+        if (s.dist) {
+            displayFloydMatrix(s.dist);
+        }
+
+        animationIndex++;
+        animationTimer = setTimeout(step, speed);
+    }
+
+    step();
+}
+
+function processStep(s) {
+    switch (s.type) {
+        case 'visit':
+            if (s.node !== undefined) {
+                const node = graph.nodes.find(n => n.id === s.node);
+                if (node) node.color = '#00d4ff';
+            }
+            break;
+        case 'edge':
+            if (s.from !== undefined && s.to !== undefined) {
+                const edge = graph.edges.find(e =>
+                    (e.from === s.from && e.to === s.to) ||
+                    (!graph.directed && e.from === s.to && e.to === s.from)
+                );
+                if (edge) edge.color = '#ff9100';
+            }
+            break;
+        case 'relax':
+            if (s.node !== undefined) {
+                const node = graph.nodes.find(n => n.id === s.node);
+                if (node) node.color = '#ffab40';
+            }
+            break;
+        case 'complete':
+            if (s.node !== undefined) {
+                const node = graph.nodes.find(n => n.id === s.node);
+                if (node) node.color = '#00c853';
+            }
+            break;
+        case 'backtrack':
+            if (s.node !== undefined) {
+                const node = graph.nodes.find(n => n.id === s.node);
+                if (node) node.color = '#e040fb';
+            }
+            break;
+        case 'enqueue':
+            if (s.node !== undefined) {
+                const node = graph.nodes.find(n => n.id === s.node);
+                if (node) node.color = '#ffab40';
+            }
+            break;
+    }
+    draw();
+}
+
+// ==================== INITIAL LOAD ====================
+resizeCanvas();
+showToast('Welcome! Load a sample graph or create your own.');
+</script>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Roadmap</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    min-height:100vh;
+    background:#0f172a; /* clean dark */
+    font-family:Inter, system-ui, -apple-system, sans-serif;
+    padding:60px 20px 100px;
+    color:#e2e8f0;
+}
+
+/* ───────── TITLE ───────── */
+
+.page-title{
+    text-align:center;
+    font-size:0.8rem;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    color:#64748b;
+    margin-bottom:50px;
+    border-width:1px;
+    border-color:#334155;
+    border-style:solid;
+    border-radius:8px;
+    padding:10px 20px;
+    background:linear-gradient(180deg,#1e293b,#182233);
+    color:white;
+}
+
+/* ───────── TREE LAYOUT (UNCHANGED) ───────── */
+
+.tree{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.row{
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    width:100%;
+}
+
+.row-l1{ gap:200px; }
+
+.col-ds,
+.col-algo{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.sub-row{
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    gap:50px;
+}
+
+.sub-col{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+/* ───────── NODES (NeetCode style) ───────── */
+
+.node-box{
+    padding:14px 28px;
+    border:1px solid #3b82f6;
+    border-radius:10px;
+    font-weight:600;
+    font-size:0.95rem;
+    position:relative;
+    background:#273449;
+    border:1px solid #334155;
+    transition:all 0.2s ease;
+    box-shadow:0 0 18px rgba(243,130,246,0.15);
+}
+
+.node-box:hover{
+    transform:translateY(-3px);
+    background:#273449;
+    border-color:#3b82f6;
+    box-shadow:0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* Root */
+.node-root{
+    background:linear-gradient(180deg,#1e293b,#182233);
+    box-shadow:0 0 18px rgba(59,130,246,0.15);
+}
+
+/* L1 nodes lower for alignment */
+.node-l1-ds,
+.node-l1-algo{
+    margin-top:14px;
+}
+
+/* L2 nodes */
+.node-linear,
+.node-nonlinear,
+.node-search,
+.node-sort{
+    margin-top:10px;
+}
+
+/* ───────── CONNECTORS ───────── */
+
+.stem{
+    width:2px;
+    background:#334155;
+}
+
+.stem-sm{ height:36px; }
+.stem-md{ height:50px; }
+
+.h-bridge{
+    position:relative;
+    height:2px;
+    background:#334155;
+}
+
+.h-bridge::before,
+.h-bridge::after{
+    content:'';
+    position:absolute;
+    top:0;
+    width:2px;
+    height:36px;
+    background:#334155;
+}
+
+.h-bridge::before{ left:0; }
+.h-bridge::after{ right:0; }
+
+/* ───────── LIST CARDS (NeetCode style) ───────── */
+
+.list-card{
+    background:linear-gradient(180deg,#1e293b,#182233);
+    border:1px solid #334155;
+}
+
+.list-card:hover{
+    background:#273449;
+}
+
+.list-card ul{
+    list-style:none;
+}
+
+.list-card ul li{
+    padding:10px 18px;
+    border-bottom:1px solid #2a3446;
+    font-size:0.9rem;
+}
+
+.list-card ul li:last-child{
+    border-bottom:none;
+}
+
+.list-card ul li a{
+    text-decoration:none;
+    color:#cbd5e1;
+    transition:0.2s;
+}
+
+.list-card ul li a:hover{
+    color:#3b82f6;
+}
+
+/* Section label */
+.section-label{
+    font-size:0.65rem;
+    text-transform:uppercase;
+    letter-spacing:2px;
+    color:#64748b;
+    margin:8px 0 6px;
+}
+
+/* ───────── Responsive ───────── */
+
+@media (max-width:960px){
+    .row-l1{
+        flex-direction:column;
+        gap:50px;
+    }
+    .sub-row{
+        gap:30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<p class="page-title">Data Structures & Algorithms</p>
+
+<div class="tree">
+
+<div class="node-root node-box">DSA</div>
+
+<div class="stem stem-md"></div>
+
+<div style="width:340px;">
+    <div class="h-bridge"></div>
+</div>
+
+<div class="row row-l1" style="max-width:900px;">
+
+<!-- DATA STRUCTURES -->
+<div class="col-ds">
+
+<div class="node-l1-ds node-box">Data Structures</div>
+<div class="stem stem-md"></div>
+
+<div style="width:240px;">
+    <div class="h-bridge"></div>
+</div>
+
+<div class="sub-row">
+
+<div class="sub-col node-linear">
+<div class="node-box">Linear</div>
+<div class="stem stem-sm"></div>
+<p class="section-label">Topics</p>
+<div class="list-card">
+<ul>
+<li><a href="dsa/stack.html">Stack</a></li>
+<li><a href="dsa/ll.html">Linked List</a></li>
+<li><a href="dsa/queue.html">Queue</a></li>
+</ul>
+</div>
+</div>
+
+<div class="sub-col node-nonlinear">
+<div class="node-box">Non-Linear</div>
+<div class="stem stem-sm"></div>
+<p class="section-label">Topics</p>
+<div class="list-card">
+<ul>
+<li><a href="dsa/tree.html">Tree</a></li>
+<li><a href="dsa/graph.html">Graph</a></li>
+<li><a href="dsa/hash.html">Hash</a></li>
+</ul>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- ALGORITHMS -->
+<div class="col-algo">
+
+<div class="node-l1-algo node-box">Algorithms</div>
+<div class="stem stem-md"></div>
+
+<div style="width:240px;">
+<div class="h-bridge"></div>
+</div>
+
+<div class="sub-row">
+
+<div class="sub-col node-search">
+<div class="node-box">Searching</div>
+<div class="stem stem-sm"></div>
+<p class="section-label">Topics</p>
+<div class="list-card">
+<ul>
+<li><a href="dsa/ls.html">Linear Search</a></li>
+<li><a href="dsa/bs.html">Binary Search</a></li>
+</ul>
+</div>
+</div>
+
+<div class="sub-col node-sort">
+<div class="node-box">Sorting</div>
+<div class="stem stem-sm"></div>
+<p class="section-label">Topics</p>
+<div class="list-card">
+<ul>
+<li><a href="dsa/bubble.html">Bubble Sort</a></li>
+<li><a href="dsa/ms.html">Merge Sort</a></li>
+<li><a href="dsa/qs.html">Quick Sort</a></li>
+<li><a href="dsa/heap.html">Heap Sort</a></li>
+<li><a href="dsa/selection.html">Selection Sort</a></li>
+<li><a href="dsa/insertion.html">Insertion Sort</a></li>
+<li><a href="dsa/counting.html">Counting Sort</a></li>
+<li><a href="dsa/rs.html">Radix Sort</a></li>
+</ul>
+</div>
+</div>
+
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+function alignBridges(){
+const dsBox=document.querySelector('.col-ds>.node-box');
+const algoBox=document.querySelector('.col-algo>.node-box');
+const rootBridge=document.querySelector('.row-l1').previousElementSibling;
+
+if(dsBox&&algoBox&&rootBridge){
+const dsCentre=dsBox.getBoundingClientRect().left+dsBox.offsetWidth/2;
+const algoCentre=algoBox.getBoundingClientRect().left+algoBox.offsetWidth/2;
+rootBridge.style.width=Math.abs(algoCentre-dsCentre)+'px';
+}
+
+const linearBox=document.querySelector('.node-linear>.node-box');
+const nonlinearBox=document.querySelector('.node-nonlinear>.node-box');
+const dsBridge=document.querySelector('.col-ds>div[style]');
+
+if(linearBox&&nonlinearBox&&dsBridge){
+const lc=linearBox.getBoundingClientRect().left+linearBox.offsetWidth/2;
+const nc=nonlinearBox.getBoundingClientRect().left+nonlinearBox.offsetWidth/2;
+dsBridge.style.width=Math.abs(nc-lc)+'px';
+}
+
+const searchBox=document.querySelector('.node-search>.node-box');
+const sortBox=document.querySelector('.node-sort>.node-box');
+const algoBridge=document.querySelector('.col-algo>div[style]');
+
+if(searchBox&&sortBox&&algoBridge){
+const sc=searchBox.getBoundingClientRect().left+searchBox.offsetWidth/2;
+const sc2=sortBox.getBoundingClientRect().left+sortBox.offsetWidth/2;
+algoBridge.style.width=Math.abs(sc2-sc)+'px';
+}
+}
+
+window.addEventListener('load',alignBridges);
+window.addEventListener('resize',alignBridges);
+</script>
+
+</body>
+</html>
